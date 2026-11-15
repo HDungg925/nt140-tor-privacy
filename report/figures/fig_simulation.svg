@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="860" viewBox="0 0 1600 860">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect width="1600" height="860" fill="#FFFFFF"/>
+<rect x="20" y="20" width="1560" height="820" rx="18" fill="#FFFFFF" stroke="#333333" stroke-width="3"/>
+<text x="800.0" y="438.4" font-family="Arial" font-size="26" font-weight="normal" fill="#111111" text-anchor="middle"></text>
+<text x="56.0" y="59.5" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="start">Máy Kali Linux (24 GB RAM) – dual boot</text>
+<rect x="60" y="90" width="1480" height="720" rx="18" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="3" stroke-dasharray="12 8"/>
+<text x="800.0" y="458.4" font-family="Arial" font-size="26" font-weight="normal" fill="#111111" text-anchor="middle"></text>
+<text x="96.0" y="129.4" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="start">Docker container: Ubuntu 24.04</text>
+<rect x="100" y="170" width="330" height="200" rx="18" fill="#E1D5E7" stroke="#9673A6" stroke-width="3"/>
+<text x="265.0" y="235.9" font-family="Arial" font-size="22" font-weight="bold" fill="#111111" text-anchor="middle">Dữ liệu Tor Metrics</text>
+<text x="265.0" y="263.4" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">consensus, server</text>
+<text x="265.0" y="290.9" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">descriptor, onionperf,</text>
+<text x="265.0" y="318.4" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">userstats, bandwidth</text>
+<rect x="100" y="420" width="330" height="150" rx="18" fill="#FFF2CC" stroke="#D6B656" stroke-width="3"/>
+<text x="265.0" y="460.9" font-family="Arial" font-size="22" font-weight="bold" fill="#111111" text-anchor="middle">tornettools</text>
+<text x="265.0" y="488.4" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">stage → generate</text>
+<text x="265.0" y="515.9" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">(--network_scale,</text>
+<text x="265.0" y="543.4" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">--load_scale)</text>
+<line x1="265" y1="372" x2="265" y2="418" stroke="#333333" stroke-width="3" marker-end="url(#a)"/>
+<rect x="520" y="170" width="620" height="420" rx="18" fill="#D5E8D4" stroke="#82B366" stroke-width="3"/>
+<text x="830.0" y="388.4" font-family="Arial" font-size="26" font-weight="normal" fill="#111111" text-anchor="middle"></text>
+<text x="830.0" y="211.4" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">Shadow (mô phỏng sự kiện rời rạc)</text>
+<rect x="550" y="240" width="270" height="90" rx="18" fill="#FFFFFF" stroke="#333333" stroke-width="3"/>
+<text x="685.0" y="278.4" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">tor relay</text>
+<text x="685.0" y="305.9" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">(Guard/Middle/Exit)</text>
+<rect x="840" y="240" width="270" height="90" rx="18" fill="#FFFFFF" stroke="#333333" stroke-width="3"/>
+<text x="975.0" y="278.4" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">tor directory</text>
+<text x="975.0" y="305.9" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">authority</text>
+<rect x="550" y="350" width="270" height="90" rx="18" fill="#FFFFFF" stroke="#333333" stroke-width="3"/>
+<text x="685.0" y="388.4" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">tor client</text>
+<text x="685.0" y="415.9" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">+ tgen (tạo tải)</text>
+<rect x="840" y="350" width="270" height="90" rx="18" fill="#FFFFFF" stroke="#333333" stroke-width="3"/>
+<text x="975.0" y="388.4" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">tgen server</text>
+<text x="975.0" y="415.9" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">(máy đích)</text>
+<rect x="550" y="460" width="560" height="90" rx="18" fill="#FFFFFF" stroke="#333333" stroke-width="3"/>
+<text x="830.0" y="512.1" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">oniontrace: ghi sự kiện BW, CIRC, STREAM</text>
+<line x1="432" y1="495" x2="518" y2="420" stroke="#333333" stroke-width="3" marker-end="url(#a)"/>
+<rect x="422.2" y="388.5" width="105.6" height="58.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="475.0" y="411.5" font-family="Arial" font-size="20" font-weight="normal" fill="#111111" text-anchor="middle">cấu hình</text>
+<text x="475.0" y="436.5" font-family="Arial" font-size="20" font-weight="normal" fill="#111111" text-anchor="middle">mạng</text>
+<rect x="1220" y="170" width="290" height="160" rx="18" fill="#FFF2CC" stroke="#D6B656" stroke-width="3"/>
+<text x="1365.0" y="229.7" font-family="Arial" font-size="22" font-weight="bold" fill="#111111" text-anchor="middle">tornettools</text>
+<text x="1365.0" y="257.1" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">parse → plot</text>
+<text x="1365.0" y="284.6" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">(biểu đồ PDF)</text>
+<rect x="1220" y="380" width="290" height="210" rx="18" fill="#F8CECC" stroke="#B85450" stroke-width="3"/>
+<text x="1365.0" y="450.9" font-family="Arial" font-size="22" font-weight="bold" fill="#111111" text-anchor="middle">Script (d2)</text>
+<text x="1365.0" y="478.4" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">chọn relay</text>
+<text x="1365.0" y="505.9" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">&quot;kẻ tấn công&quot;,</text>
+<text x="1365.0" y="533.4" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle">đếm circuit bị lộ</text>
+<line x1="1142" y1="300" x2="1218" y2="250" stroke="#333333" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1155.2" y="240.5" width="49.6" height="33.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="1180.0" y="263.5" font-family="Arial" font-size="20" font-weight="normal" fill="#111111" text-anchor="middle">log</text>
+<line x1="1142" y1="505" x2="1218" y2="485" stroke="#333333" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1127.2" y="454.5" width="105.6" height="33.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="1180.0" y="477.5" font-family="Arial" font-size="20" font-weight="normal" fill="#111111" text-anchor="middle">log CIRC</text>
+<rect x="520" y="640" width="990" height="140" rx="18" fill="#FFFFFF" stroke="#333333" stroke-width="3"/>
+<text x="536.0" y="703.4" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="start">Kết quả: thời gian tải (TTFB, TTLB), thông lượng, tỉ lệ lỗi theo mức tải (a)</text>
+<text x="536.0" y="730.9" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="start">+ tỉ lệ circuit có cả Guard và Exit thuộc kẻ tấn công (d2)</text>
+<line x1="1365" y1="592" x2="1365" y2="638" stroke="#333333" stroke-width="3" marker-end="url(#a)"/>
+</svg>

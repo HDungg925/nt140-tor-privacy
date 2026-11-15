@@ -1,0 +1,21 @@
+# Dữ liệu và kết quả mô phỏng lớn (nằm ngoài repo, trong $DATA_DIR) – phòng trường hợp lỡ tạo trong repo
+netdata/
+staging/
+runs/
+shadow.data/
+*.tar.xz
+sim/docker/build-*.log
+
+# Kết quả nhỏ muốn lưu thì chép vào sim/results/ (được theo dõi)
+
+# Python / hệ thống
+__pycache__/
+*.pyc
+venv/
+.venv/
+.DS_Store
+Thumbs.db
+
+# File tạm của Word
+~$*.docx
+~$*.pptx

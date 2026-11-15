@@ -1,0 +1,8 @@
+# Script shell phải giữ xuống dòng kiểu LF để chạy được trên Linux
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.docx binary
+*.pdf binary
+*.png binary

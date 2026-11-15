@@ -1,0 +1,408 @@
+%% Nội dung báo cáo GIỮA KỲ – Nhóm 6 – NT140.R11.ANTT
+%% Dựng: python build_report.py content_midterm.txt ../BaoCao_GiuaKy_Nhom6.docx --kind=midterm
+%% Mọi thông tin kỹ thuật đã đối chiếu nguồn: xem references/verified-facts.md
+
+=== TOM_TAT
+Đồ án tìm hiểu các phương pháp bảo vệ quyền riêng tư của người dùng Internet, tập trung vào mạng ẩn danh Tor – hệ thống ẩn danh có độ trễ thấp được sử dụng rộng rãi nhất hiện nay với khoảng 9 400 relay và ước tính hơn 3 triệu người dùng kết nối trực tiếp mỗi ngày (số liệu Tor Metrics, tháng 11/2026) [@tor-metrics]. Nhóm phân tích kiến trúc của Tor (onion proxy, relay, directory authority, bridge, onion service) và các giao thức cấu thành (giao thức liên kết dựa trên TLS, định dạng cell cố định, bắt tay ntor, giao thức thư mục, giao thức onion service v3).
+
+Ở phần thực nghiệm, nhóm sử dụng trình mô phỏng mạng Shadow cùng bộ công cụ tornettools để dựng một mạng Tor riêng thu nhỏ, mô phỏng dựa trên dữ liệu thật của mạng Tor công khai, từ đó (a) đo ảnh hưởng của tải lên hiệu năng và (b) ước lượng tỉ lệ circuit có thể bị lộ khi kẻ tấn công kiểm soát một phần băng thông của mạng. Báo cáo giữa kỳ này trình bày phần tổng quan, cơ sở lý thuyết, phân tích kiến trúc và kế hoạch hiện thực; kết quả thực nghiệm sẽ được bổ sung trong báo cáo cuối kỳ.
+
+=== MO_DAU
++ Lý do chọn đề tài
+
+Mỗi hoạt động trên Internet đều để lại dấu vết: địa chỉ IP, tên miền được truy vấn, thời điểm và khối lượng dữ liệu trao đổi. Kể cả khi nội dung đã được mã hoá bằng TLS, những siêu dữ liệu (metadata) này vẫn đủ để suy ra người dùng là ai, đang liên lạc với ai và quan tâm đến điều gì. Cộng đồng kỹ thuật Internet đã chính thức coi việc giám sát diện rộng là một dạng tấn công cần được giảm thiểu trong thiết kế giao thức [@rfc7258]. Tor là lời giải thực tế phổ biến nhất cho bài toán che giấu mối liên hệ giữa người dùng và đích đến, nên việc hiểu rõ Tor vừa có giá trị học thuật vừa có giá trị thực tiễn đối với ngành An toàn thông tin.
+
++ Mục tiêu
+
+- Trình bày và so sánh các phương pháp nâng cao quyền riêng tư của người dùng trên Internet.
+- Làm rõ khái niệm ẩn danh trên mạng, khả năng và giới hạn của nó.
+- Phân tích kiến trúc mạng Tor và các giao thức được sử dụng.
+- Cài đặt mô phỏng một mạng Tor riêng bằng Shadow và tornettools, thực hiện thí nghiệm về hiệu năng và về mức độ an toàn trước kẻ tấn công kiểm soát relay.
+
++ Đối tượng và phạm vi
+
+Đối tượng nghiên cứu là mạng Tor (bản cài đặt C tor và đặc tả chính thức tại spec.torproject.org) cùng các công cụ nghiên cứu do Tor Project giới thiệu. Đồ án **không** thực hiện thí nghiệm trên mạng Tor thật: Tor Project khuyến cáo rằng thử nghiệm thiết kế mới hoặc tấn công trên mạng công khai có nguy cơ xâm phạm quyền riêng tư của người dùng thật, và đề xuất dùng các mạng thử nghiệm cô lập như Chutney hoặc Shadow [@research-tools].
+
++ Phương pháp thực hiện
+
+- Nghiên cứu tài liệu: bài báo thiết kế Tor [@tor-design], đặc tả giao thức [@tor-spec], các bài báo về tấn công và đo lường.
+- Mô phỏng: dùng Shadow [@shadow-ndss] và tornettools [@tornettools] để tạo mạng Tor thu nhỏ có đặc tính giống mạng thật [@neverenough].
+- Phân tích số liệu mô phỏng bằng các công cụ đi kèm và script Python do nhóm viết.
+
++ Cấu trúc báo cáo
+
+Chương 1 giới thiệu bối cảnh, các bên liên quan, yêu cầu bảo mật và các giải pháp bảo vệ quyền riêng tư. Chương 2 trình bày cơ sở lý thuyết về mạng ẩn danh, mật mã và mô hình tấn công. Chương 3 phân tích kiến trúc và giao thức của Tor. Chương 4 mô tả môi trường và các bước hiện thực mô phỏng. Chương 5 trình bày kịch bản và kết quả thí nghiệm. Chương 6 tổng kết, nêu tiến độ và hướng phát triển.
+
+=== BODY
+# TỔNG QUAN ĐỀ TÀI
+
+## Ngữ cảnh
+
+### Quyền riêng tư và vấn đề siêu dữ liệu
+
+Khi một người dùng truy cập một trang web, gói tin của họ đi qua mạng cục bộ, nhà cung cấp dịch vụ Internet (ISP), các mạng trung gian rồi mới tới máy chủ đích. Mỗi điểm trên đường đi đều có thể quan sát địa chỉ IP nguồn và đích. HTTPS (TLS) bảo vệ được *nội dung* trao đổi, nhưng không che được việc *ai* đang kết nối tới *đâu*, vào lúc nào và trao đổi bao nhiêu dữ liệu. Ngoài ra, tên miền vẫn thường lộ qua truy vấn DNS không mã hoá, còn phía máy chủ thì nhìn thấy trực tiếp địa chỉ IP của người dùng.
+
+Những siêu dữ liệu này cho phép xây dựng hồ sơ hành vi chi tiết: thói quen truy cập, các mối quan hệ, thậm chí vị trí địa lý. Vì vậy, bảo vệ quyền riêng tư trên mạng không chỉ là mã hoá nội dung mà còn phải che giấu được mối liên hệ giữa các bên giao tiếp.
+
+### Riêng tư, bảo mật nội dung và ẩn danh
+
+Để thảo luận chính xác, đồ án sử dụng hệ thuật ngữ của Pfitzmann và Hansen [@pfitzmann-terms]:
+
+- **Ẩn danh (anonymity)**: một chủ thể không thể bị nhận diện trong một tập hợp các chủ thể, gọi là **tập ẩn danh (anonymity set)**. Tập ẩn danh càng lớn và càng đồng đều thì mức ẩn danh càng cao.
+- **Không liên kết được (unlinkability)**: kẻ tấn công không thể xác định hai hay nhiều đối tượng quan tâm (ví dụ một người gửi và một thông điệp) có liên quan với nhau hay không.
+- **Không quan sát được (unobservability)**: kẻ tấn công thậm chí không phân biệt được một hành động có đang diễn ra hay không.
+- **Bí danh (pseudonymity)**: chủ thể dùng một định danh thay thế; hành động dưới cùng bí danh có thể bị liên kết với nhau nhưng không dẫn tới danh tính thật.
+
+Theo các khái niệm trên, mã hoá đầu cuối mới chỉ đảm bảo **bảo mật nội dung (confidentiality)**. Một hệ thống ẩn danh như Tor hướng tới **unlinkability giữa người gửi và người nhận**: không một điểm quan sát đơn lẻ nào biết đồng thời người dùng là ai và đang liên lạc với đích nào.
+
+## Các bên liên quan
+
+TABLE: Bảng 1.1: Các bên liên quan và khả năng quan sát của họ
+| Bên liên quan | Vai trò | Có thể quan sát / tác động |
+| Người dùng | Muốn truy cập Internet mà không bị theo dõi, định danh | Là đối tượng cần bảo vệ |
+| Mạng cục bộ, ISP | Chuyển tiếp lưu lượng của người dùng | IP đích, tên miền (DNS, SNI), thời gian, khối lượng dữ liệu |
+| Website, dịch vụ trực tuyến | Cung cấp nội dung | IP người dùng, cookie, dấu vân tay trình duyệt |
+| Bên theo dõi quảng cáo | Thu thập hành vi qua nhiều website | Liên kết hoạt động của một người dùng trên nhiều trang |
+| Cơ quan quản lý, bên kiểm duyệt | Giám sát hoặc chặn truy cập | Quan sát lưu lượng ở quy mô quốc gia, chặn theo IP/giao thức |
+| Kẻ tấn công | Muốn lộ danh tính hoặc nội dung | Nghe lén, vận hành relay độc hại, phân tích lưu lượng |
+| Người vận hành relay Tor | Tình nguyện cung cấp băng thông cho mạng Tor | Lưu lượng đi qua relay của mình (đã mã hoá, trừ chặng ra của Exit) |
+| Tor Project, directory authority | Phát triển phần mềm, duy trì danh bạ mạng | Danh sách relay; không có vai trò trong việc định tuyến dữ liệu người dùng |
+
+## Yêu cầu bảo mật
+
+Từ ngữ cảnh và các bên liên quan, một giải pháp bảo vệ quyền riêng tư trên mạng cần đáp ứng:
+
+- **Ẩn danh phía người dùng**: website và các điểm quan sát đơn lẻ trên đường đi không biết IP thật của người dùng.
+- **Không liên kết được giữa người dùng và đích đến**: không một bên trung gian đơn lẻ nào biết đồng thời cả hai đầu kết nối.
+- **Bảo mật và toàn vẹn dữ liệu trên các chặng trung gian**: các bên trung gian không đọc hoặc sửa được dữ liệu mà không bị phát hiện.
+- **Không phải tin tưởng tuyệt đối một bên duy nhất**: hệ thống không sụp đổ khi một nút bị xâm nhập.
+- **Chống kiểm duyệt**: người dùng ở nơi bị chặn vẫn kết nối được.
+- **Hiệu năng chấp nhận được và dễ sử dụng**: độ trễ đủ thấp cho duyệt web; tập ẩn danh chỉ lớn khi có nhiều người dùng, nên tính dễ dùng cũng là một yêu cầu an ninh [@tor-design].
+
+## Giải pháp bảo mật
+
+### Các phương pháp nâng cao quyền riêng tư
+
+Bảng 1.2 tóm tắt các nhóm giải pháp phổ biến, mỗi nhóm che giấu được những thông tin khác nhau và đòi hỏi người dùng phải tin tưởng những bên khác nhau.
+
+TABLE: Bảng 1.2: So sánh các phương pháp nâng cao quyền riêng tư
+| Phương pháp | Che giấu được | Không che giấu được | Bên phải tin tưởng |
+| HTTPS / TLS 1.3 [@rfc8446] | Nội dung trao đổi với website | IP hai đầu; tên miền thường lộ qua SNI, DNS | Website |
+| DNS mã hoá (DoT [@rfc7858], DoH [@rfc8484]) | Tên miền truy vấn đối với mạng cục bộ, ISP | IP đích, IP người dùng | Máy chủ DNS phân giải |
+| Mã hoá đầu cuối (ứng dụng nhắn tin) | Nội dung tin nhắn | Siêu dữ liệu: ai liên lạc với ai, khi nào | Nhà cung cấp dịch vụ (đối với metadata) |
+| VPN / proxy | IP người dùng đối với website; nội dung đối với ISP | Mọi thứ đối với nhà cung cấp VPN | Hoàn toàn nhà cung cấp VPN |
+| Trình duyệt chống theo dõi | Cookie bên thứ ba, một phần dấu vân tay [@eckersley] | IP, lưu lượng mạng | Nhà phát triển trình duyệt |
+| Mạng ẩn danh (Tor, I2P, mixnet) | Mối liên hệ người dùng – đích, IP người dùng | Nội dung chặng cuối nếu không dùng TLS; tấn công tương quan toàn cục | Phân tán: không relay đơn lẻ nào biết đủ thông tin |
+
+Điểm khác biệt cốt lõi giữa VPN và Tor nằm ở **mô hình tin cậy**: VPN chuyển toàn bộ niềm tin từ ISP sang một nhà cung cấp duy nhất, trong khi Tor phân tán niềm tin qua ba relay độc lập do các tình nguyện viên khác nhau vận hành.
+
+### Lựa chọn của đề tài
+
+Đồ án tập trung vào Tor vì đây là mạng ẩn danh độ trễ thấp có quy mô lớn nhất, mã nguồn mở, có đặc tả công khai và một hệ sinh thái công cụ nghiên cứu đầy đủ [@research-tools]. Để quan sát Tor một cách an toàn và có thể lặp lại, nhóm sử dụng mô phỏng thay vì can thiệp vào mạng thật. Shadow chạy chính phần mềm tor thật trong một mạng ảo, nên kết quả gần với thực tế hơn so với việc mô hình hoá trừu tượng [@shadow-ndss].
+
+### Ẩn danh trên mạng có khả thi?
+
+Ẩn danh tuyệt đối là không thể đạt được trong thực tế; điều có thể đạt được là **mức ẩn danh đủ tốt trước một mô hình kẻ tấn công cụ thể**. Tor chủ động không chống lại kẻ tấn công thụ động toàn cục, tức là bên quan sát được cả lưu lượng vào lẫn ra khỏi mạng [@tor-design]. Ngoài ra, ẩn danh còn có thể bị phá vỡ ở tầng ứng dụng: người dùng đăng nhập tài khoản cá nhân, trình duyệt để lộ dấu vân tay [@eckersley], hoặc tài liệu tải về tự kết nối ra ngoài. Chương 2 phân tích chi tiết các giới hạn này.
+
+# CƠ SỞ LÝ THUYẾT
+
+## Mô hình mạng ẩn danh
+
+### Mix network
+
+Chaum đề xuất mix network năm 1981 [@chaum81]: người gửi mã hoá thông điệp nhiều lớp bằng khoá công khai của một chuỗi máy chủ "mix". Mỗi mix gỡ một lớp mã, gom nhiều thông điệp lại, xáo trộn thứ tự rồi mới chuyển tiếp. Nhờ đó kẻ quan sát không ghép được thông điệp vào với thông điệp ra. Mix network cho mức ẩn danh cao nhưng độ trễ lớn, chỉ phù hợp với thư điện tử và các ứng dụng chịu được độ trễ.
+
+### Onion routing
+
+Onion routing [@syverson97] áp dụng ý tưởng mã hoá nhiều lớp cho các **kết nối hai chiều có độ trễ thấp**. Thay vì mã hoá khoá công khai cho từng thông điệp, người dùng dựng trước một **circuit** qua nhiều nút và thiết lập khoá đối xứng với từng nút. Sau đó dữ liệu được mã hoá nhiều lớp bằng các khoá đối xứng này nên chi phí thấp. Tor là "thế hệ thứ hai" của onion routing với các cải tiến về forward secrecy, kiểm soát tắc nghẽn, máy chủ thư mục, chính sách exit và dịch vụ ẩn [@tor-design].
+
+### Đánh đổi giữa độ trễ và ẩn danh
+
+Onion routing không xáo trộn hay trì hoãn gói tin, nên **thời gian và khối lượng** lưu lượng vào và ra khỏi mạng vẫn tương quan với nhau. Đây là cái giá của độ trễ thấp: nếu kẻ tấn công quan sát được cả hai đầu circuit, họ có thể đối chiếu mẫu lưu lượng để liên kết người dùng với đích đến [@johnson13].
+
+## Nền tảng mật mã dùng trong Tor
+
+### Mã hoá đối xứng
+
+Theo đặc tả, khi không quy định khác Tor dùng AES-128 ở chế độ counter (CTR) làm mã dòng với IV bằng 0 [@tor-spec]. Mỗi chặng của circuit có một cặp khoá riêng cho chiều đi (Kf) và chiều về (Kb). Để phát hiện sửa đổi, Tor duy trì một **running digest** khởi tạo từ Df, Db; trường Digest 4 byte trong relay cell được lấy từ giá trị này.
+
+### Trao đổi khoá và forward secrecy
+
+Khoá của mỗi chặng được thiết lập bằng giao thức bắt tay **ntor**, kết hợp Diffie–Hellman trên đường cong Curve25519 với SHA-256 [@tor-spec]. Vì mỗi lần bắt tay đều dùng khoá tạm thời, việc lộ khoá dài hạn của relay sau này không giải mã được lưu lượng đã ghi lại trước đó (perfect forward secrecy). Giao thức cũ TAP đã bị đánh dấu lỗi thời; phiên bản mới ntor-v3 cho phép gửi kèm dữ liệu mở rộng trong lúc bắt tay.
+
+### Chữ ký số và hàm băm
+
+Tor dùng chữ ký Ed25519 cho khoá định danh của relay và cho onion service v3. Địa chỉ `.onion` v3 chính là khoá công khai Ed25519 32 byte kèm checksum tính bằng SHA3-256 [@tor-spec]. Giữa client và onion service, khoá đầu cuối dùng AES-256 và SHA3-256 thay cho AES-128 và SHA-1.
+
+### Bảo mật kênh truyền bằng TLS
+
+Mọi kết nối giữa client và relay, hoặc giữa các relay, đều chạy trên TLS. Đặc tả yêu cầu mọi cài đặt nên hỗ trợ TLS 1.3, còn relay nên hỗ trợ cả TLS 1.2 và 1.3 [@tor-spec]. TLS bảo vệ chặng đơn lẻ trước kẻ nghe lén trên đường truyền, còn mã hoá nhiều lớp bảo vệ dữ liệu trước chính các relay.
+
+## Mô hình kẻ tấn công và các tấn công tiêu biểu
+
+### Mô hình kẻ tấn công của Tor
+
+Tor giả định kẻ tấn công có thể quan sát **một phần** mạng, vận hành một số relay của riêng mình, sửa, xoá hoặc trì hoãn lưu lượng, và chiếm quyền một số relay. Tor không đặt mục tiêu chống kẻ tấn công thụ động toàn cục, vì bất kỳ hệ thống độ trễ thấp nào cũng khó chống lại đối thủ này mà vẫn giữ được hiệu năng [@tor-design].
+
+### Tấn công tương quan lưu lượng
+
+Nếu kẻ tấn công kiểm soát hoặc quan sát được cả chặng vào (giữa người dùng và Guard) lẫn chặng ra (giữa Exit và đích), họ có thể so sánh thời gian và khối lượng để liên kết hai đầu. Johnson và cộng sự đã định lượng rủi ro này với kẻ tấn công thực tế, gồm kẻ vận hành relay và kẻ kiểm soát hệ thống tự trị (AS) hoặc điểm trung chuyển Internet (IXP), qua mô phỏng dài hạn [@johnson13]. Đây chính là cơ sở cho thí nghiệm (d2) của đồ án.
+
+### Website fingerprinting
+
+Kẻ quan sát đặt giữa người dùng và Guard không thấy nội dung, nhưng có thể dùng kích thước, hướng và thời gian của các gói tin để nhận ra trang web đang được truy cập bằng học máy. Panchenko và cộng sự đã chứng minh tấn công này hiệu quả với Tor [@panchenko11].
+
+### Relay độc hại và tấn công Sybil
+
+Vì ai cũng có thể vận hành relay, kẻ tấn công có thể đưa vào nhiều relay để tăng xác suất được chọn (tấn công Sybil). Relay Exit độc hại có thể đọc hoặc sửa lưu lượng không dùng TLS ở chặng cuối. Các biện pháp giảm thiểu gồm: directory authority gắn cờ BadExit hoặc loại relay khỏi consensus, ràng buộc chọn đường theo family và /16, và cơ chế guard dùng cố định một tập nhỏ relay vào trong thời gian dài.
+
+### Lỗi ở tầng ứng dụng và dấu vân tay trình duyệt
+
+Tập hợp cấu hình trình duyệt như font, plugin hay kích thước màn hình có thể tạo thành một dấu vân tay gần như duy nhất [@eckersley]. Vì vậy, Tor Browser cố gắng làm mọi người dùng trông giống nhau. Ngoài ra, việc đăng nhập tài khoản cá nhân hay mở tài liệu tự tải tài nguyên bên ngoài cũng làm mất ẩn danh dù mạng Tor hoạt động đúng.
+
+TABLE: Bảng 2.1: Tóm tắt các tấn công tiêu biểu vào người dùng Tor
+| Tấn công | Điều kiện của kẻ tấn công | Hệ quả | Giảm thiểu |
+| Tương quan lưu lượng | Quan sát cả chặng vào và chặng ra | Liên kết người dùng với đích | Guard cố định, đa dạng hoá relay; không chống được hoàn toàn |
+| Website fingerprinting | Quan sát giữa người dùng và Guard | Đoán được trang web truy cập | Cell kích thước cố định, padding |
+| Relay độc hại / Sybil | Vận hành nhiều relay | Tăng xác suất kiểm soát cả Guard và Exit | Giám sát của directory authority, ràng buộc family và /16 |
+| Exit nghe lén | Vận hành Exit | Đọc, sửa lưu lượng không mã hoá | Dùng HTTPS, cờ BadExit |
+| Dấu vân tay trình duyệt | Là website hoặc tracker | Nhận diện người dùng xuyên phiên | Tor Browser chuẩn hoá cấu hình |
+
+# PHÂN TÍCH KIẾN TRÚC HỆ THỐNG
+
+## Tổng quan kiến trúc
+
+Mạng Tor là một **mạng phủ (overlay network)** gồm các relay do tình nguyện viên vận hành, chạy trên Internet thông thường. Ngày 11/11/2026, mạng có 9 372 relay công khai và 2 525 bridge [@tor-metrics]. Hình 3.1 cho thấy các thành phần chính và luồng hoạt động: relay công bố thông tin lên directory authority; các authority bỏ phiếu tạo **consensus**; client tải consensus, chọn ba relay để dựng circuit; Exit thay mặt người dùng kết nối tới đích.
+
+! fig_architecture.png | Hình 3.1: Kiến trúc tổng thể mạng Tor
+
+## Các thành phần
+
+### Onion Proxy (Tor client)
+
+Onion Proxy (OP) là phần mềm tor chạy trên máy người dùng, ví dụ tích hợp trong Tor Browser. OP tải và kiểm tra consensus, chọn đường, dựng và quản lý circuit, rồi cung cấp cổng **SOCKS** cục bộ để ứng dụng gửi kết nối TCP vào mạng Tor. OP là bên duy nhất biết toàn bộ đường đi của circuit.
+
+### Onion Router (relay)
+
+Relay (Onion Router – OR) nhận cell từ chặng trước, gỡ hoặc thêm một lớp mã rồi chuyển sang chặng sau. Directory authority gắn **cờ (flag)** cho relay dựa trên đo đạc [@tor-spec]:
+
+TABLE: Bảng 3.1: Một số cờ quan trọng của relay trong consensus
+| Cờ | Ý nghĩa (theo dir-spec) |
+| Running | Authority kết nối thành công tới relay trong 45 phút gần nhất |
+| Valid | Relay chạy phiên bản tor không bị biết là lỗi và không bị authority đánh dấu đáng ngờ |
+| Fast | Băng thông thuộc nhóm 7/8 cao nhất hoặc tối thiểu 100 KB/s |
+| Stable | Thời gian hoạt động ổn định (MTBF) đạt ngưỡng trung vị trở lên |
+| Guard | Đủ ổn định và nhanh để làm relay vào |
+| Exit | Cho phép đi ra tới ít nhất một dải /8 trên cả cổng 80 và 443 |
+| HSDir | Lưu trữ và phục vụ descriptor của onion service |
+
+Theo vị trí trong circuit, relay đóng vai trò **Guard** (chặng vào, biết IP người dùng), **Middle** (chặng giữa) hoặc **Exit** (chặng ra, kết nối tới đích theo exit policy của người vận hành).
+
+### Directory Authority và consensus
+
+Directory authority là một nhóm nhỏ máy chủ tin cậy có địa chỉ và khoá được ghi sẵn trong mã nguồn tor. Theo mã nguồn hiện tại (nhánh main), danh sách gồm 8 authority (moria1, tor26, dizum, gabelmoo, dannenberg, maatuska, longclaw, faravahar) và 1 bridge authority là Serge [@tor-authdirs]. Relay gửi **server descriptor** (khoá, địa chỉ, băng thông, exit policy) lên các authority. Các authority định kỳ bỏ phiếu (vote) và cùng ký một **consensus** – danh bạ chung của mạng. Mỗi consensus có các mốc thời gian valid-after, fresh-until và valid-until [@tor-spec]. Client chỉ tin consensus có đủ chữ ký của đa số authority, nhờ đó một authority bị xâm nhập không thể tự ý đưa relay giả vào mạng.
+
+### Bridge và pluggable transport
+
+Danh sách relay công khai nên dễ bị chặn theo IP. **Bridge** là relay không được liệt kê trong consensus mà phân phối hạn chế cho người dùng. Để chống phát hiện theo dấu hiệu giao thức, bridge kết hợp với **pluggable transport** – lớp ngụy trang lưu lượng Tor thành dạng khác, ví dụ obfs4 hoặc Snowflake [@tor-spec].
+
+## Circuit và onion routing
+
+### Chọn đường
+
+Client chọn ba relay cho mỗi circuit, xác suất được chọn tỉ lệ với băng thông đo được, có nhân thêm trọng số theo vị trí. Một số ràng buộc quan trọng [@tor-spec]:
+
+- Chỉ chọn relay có cờ Fast; không chọn một relay hai lần trong cùng một circuit.
+- Không chọn hai relay cùng family, tức cùng một người vận hành tự khai báo.
+- Không chọn hai relay trong cùng dải mạng /16 (IPv4).
+- Guard được chọn từ một tập nhỏ dùng lâu dài: đặc tả khuyến nghị 3 primary guard, thời gian sống guard 120 ngày. Mục đích là giảm xác suất theo thời gian người dùng rơi vào một guard độc hại.
+
+### Ai biết gì trong một circuit
+
+! fig_circuit.png | Hình 3.2: Thông tin mà từng thành phần nắm được trong một circuit 3 chặng
+
+Như Hình 3.2, Guard biết IP người dùng nhưng không biết đích; Exit biết đích nhưng không biết người dùng; Middle chỉ biết hai relay hai bên. Đây chính là yêu cầu "không liên kết được" ở Chương 1, đạt được mà không cần tin tưởng tuyệt đối bất kỳ relay nào.
+
+### Mã hoá nhiều lớp
+
+Sau khi có khoá K1, K2, K3 với ba relay, client mã hoá dữ liệu theo thứ tự K3, K2, rồi K1. Mỗi relay gỡ một lớp bằng khoá của mình (Hình 3.3). Ở chiều về, mỗi relay thêm một lớp và client gỡ cả ba. Relay nhận biết cell dành cho mình nhờ trường Recognized bằng 0 và Digest khớp [@tor-spec].
+
+! fig_onion_layers.png | Hình 3.3: Mã hoá nhiều lớp và bóc lớp tại từng relay
+
+## Các giao thức được sử dụng trong Tor
+
+### Giao thức liên kết (link protocol)
+
+Hai nút Tor kết nối với nhau qua một **kênh (channel)** chạy trên TLS. Sau khi bắt tay TLS, hai bên trao đổi cell VERSIONS để thoả thuận phiên bản link protocol, sau đó là các cell xác thực và NETINFO (trao đổi thời gian, địa chỉ). Trên một kênh có thể ghép nhiều circuit, phân biệt bằng CircID.
+
+### Cell
+
+Mọi dữ liệu trên kênh được đóng gói thành **cell**. Với link protocol từ phiên bản 4, cell cố định dài 514 byte, gồm CircID 4 byte, Command 1 byte và Body 509 byte [@tor-spec]. Kích thước cố định giúp che giấu độ dài thật của dữ liệu. Body của RELAY cell sau khi giải mã đúng lớp gồm các trường như Hình 3.4; dữ liệu tối đa 498 byte cho mỗi cell.
+
+! fig_cell.png | Hình 3.4: Cấu trúc cell cố định và body của relay cell
+
+TABLE: Bảng 3.2: Một số lệnh cell quan trọng
+| Mã | Lệnh | Chức năng |
+| 0 | PADDING | Đệm liên kết |
+| 3 | RELAY | Mang dữ liệu đầu cuối (relay message) |
+| 4 | DESTROY | Huỷ circuit |
+| 5 | CREATE_FAST | Tạo circuit không dùng khoá công khai (chặng đầu) |
+| 7 | VERSIONS | Thoả thuận phiên bản link protocol (cell độ dài thay đổi) |
+| 8 | NETINFO | Trao đổi thời gian và địa chỉ |
+| 9 | RELAY_EARLY | Như RELAY nhưng giới hạn số lượng; bắt buộc dùng cho EXTEND2 |
+| 10, 11 | CREATE2, CREATED2 | Tạo circuit với handshake ntor / ntor-v3 |
+
+### Dựng circuit
+
+Circuit được dựng theo kiểu **"ống nhòm" (telescoping)** (Hình 3.5). Client gửi CREATE2 có phần đầu của bắt tay ntor tới Guard và nhận CREATED2, từ đó có khoá K1. Để mở rộng, client gửi thông điệp EXTEND2 trong một cell RELAY_EARLY tới relay cuối hiện tại; relay đó gửi CREATE2 tới relay kế tiếp rồi chuyển kết quả về trong EXTENDED2 [@tor-spec]. Lặp lại tới Exit, client có K1, K2, K3 mà Guard không biết K2, K3.
+
+! fig_telescoping.png | Hình 3.5: Dựng circuit từng chặng với CREATE2/EXTEND2 và bắt tay ntor
+
+### Luồng dữ liệu (stream)
+
+Ứng dụng kết nối tới cổng SOCKS của client. Client gửi relay message BEGIN (kèm địa chỉ đích) tới Exit; Exit mở kết nối TCP và trả về CONNECTED. Dữ liệu được truyền bằng các message DATA, kết thúc bằng END. Nhiều stream có thể dùng chung một circuit, phân biệt bằng StreamID.
+
+### Giao thức thư mục
+
+Relay tải server descriptor lên authority; authority trao đổi vote rồi tạo consensus có chữ ký. Client tải consensus qua các directory cache thay vì truy vấn trực tiếp authority, nhờ đó giảm tải cho authority [@tor-spec].
+
+### Onion service v3
+
+Onion service cho phép **máy chủ cũng ẩn danh**. Địa chỉ v3 có dạng `base32(PUBKEY ‖ CHECKSUM ‖ VERSION).onion`, với PUBKEY là khoá công khai Ed25519 32 byte và VERSION = 3 [@tor-spec]. Quá trình kết nối gồm 8 bước như Hình 3.6. Các bước dựa trên introduction point, HSDir và rendezvous point, với các relay message ESTABLISH_INTRO, INTRODUCE1/2, ESTABLISH_RENDEZVOUS và RENDEZVOUS1/2. Kết quả là client và service liên lạc qua rendezvous point mà không bên nào biết IP của bên kia.
+
+! fig_onion_service.png | Hình 3.6: Quá trình kết nối tới onion service v3
+
+### Các cải tiến gần đây
+
+- **Congestion control**: từ Tor 0.4.7 (bản stable đầu tiên 0.4.7.7, tháng 5/2022), Tor dùng kiểm soát tắc nghẽn theo RTT ở mức circuit, thuật toán dựa trên TCP Vegas (Proposal 324). Cải tiến này gỡ bỏ giới hạn tốc độ cũ và giảm độ trễ [@cc-blog].
+- **Conflux**: client gộp nhiều circuit tới cùng một Exit thành một tập để chia tải (Proposal 329) [@tor-spec].
+- **Arti**: bản cài đặt Tor bằng Rust; Arti 1.0.0 phát hành tháng 9/2022 [@arti-blog].
+
+# HIỆN THỰC ĐỀ TÀI
+
+## Công cụ mô phỏng
+
+- **Shadow** [@shadow-ndss; @shadow-docs]: trình mô phỏng mạng theo sự kiện rời rạc, chạy trực tiếp chương trình Linux thật (tor, tgen) trong một mạng ảo với độ trễ và băng thông cấu hình được. Phiên bản mới nhất là v3.3.0.
+- **tornettools** [@tornettools; @neverenough]: sinh cấu hình mạng Tor riêng thu nhỏ từ dữ liệu thật của Tor Metrics (consensus, server descriptor, OnionPerf, thống kê người dùng). Công cụ thực hiện các bước stage, generate, simulate, parse, plot, archive.
+- **TGen**: tạo lưu lượng nền và lưu lượng đo hiệu năng giữa client và server.
+- **OnionTrace** [@oniontrace]: kết nối cổng điều khiển của tor để ghi các sự kiện như BW, CIRC, STREAM. Sự kiện CIRC chứa đường đi của từng circuit, là dữ liệu đầu vào cho thí nghiệm (d2).
+
+## Kiến trúc môi trường mô phỏng
+
+! fig_simulation.png | Hình 4.1: Kiến trúc môi trường mô phỏng của nhóm
+
+Shadow chính thức hỗ trợ Ubuntu 22.04/24.04, Debian 12/13 và Fedora 42 (x86-64, kernel từ 5.15) [@shadow-docs]. Máy thực nghiệm chạy Kali Linux không nằm trong danh sách này, nên nhóm chạy Shadow trong **Docker container Ubuntu 24.04** – cách được tài liệu Shadow hướng dẫn, với yêu cầu tăng kích thước `/dev/shm` và tắt hồ sơ seccomp của container. Phương án dự phòng là máy ảo KVM Ubuntu 24.04.
+
+TABLE: Bảng 4.1: Cấu hình môi trường thực nghiệm
+| Thành phần | Máy chạy thí nghiệm chính | Máy chạy thử |
+| CPU | Intel Core i5-12450H (8 nhân, 12 luồng) | (Khoa bổ sung) |
+| RAM | 24 GB | 16 GB |
+| Hệ điều hành | Kali Linux (dual boot) | Kali Linux (dual boot) |
+| Môi trường chạy Shadow | Docker, Ubuntu 24.04 | Docker, Ubuntu 24.04 |
+| Phần mềm | Shadow v3.3.0, tor, tgen, oniontrace, tornettools | như bên trái |
+
+## Các bước cài đặt
+
+Các bước chi tiết được viết thành tài liệu hướng dẫn và script trong thư mục `sim/` và `docs/` của repo nhóm. Tóm tắt:
+
+- Cài Docker trên Kali, dựng image Ubuntu 24.04 chứa Shadow, tor, tgen, oniontrace, tornettools.
+- Chạy ví dụ mạng Tor nhỏ của Shadow (1 authority, 2 exit, 4 relay, client, fileserver; 30 phút mô phỏng) để kiểm tra môi trường.
+- Tải dữ liệu Tor Metrics, chạy `tornettools stage` rồi `tornettools generate` với `--network_scale` nhỏ.
+- Chạy `tornettools simulate`, `parse`, `plot` để thu biểu đồ.
+
+> TODO (Khoa): bổ sung ảnh chụp màn hình quá trình cài đặt và kết quả chạy ví dụ Shadow sau khi hoàn thành.
+
+# KIỂM THỬ ĐỀ TÀI
+
+## Kịch bản thí nghiệm (a): ảnh hưởng của tải lên hiệu năng
+
+README của tornettools lưu ý mô phỏng mạng 1% trong 60 phút có thể cần tới 30 GiB RAM [@tornettools]. Với máy 24 GB, nhóm sẽ chạy thử ở quy mô 0,1% để đo tài nguyên, rồi chọn quy mô chính thức trong khoảng 0,1%–0,5%. Tham số `--load_scale` nhân số luồng tải mà mỗi client TGen tạo ra; nhóm thay đổi tham số này để quan sát hiệu năng khi mạng chịu tải tăng dần.
+
+TABLE: Bảng 5.1: Tham số dự kiến của thí nghiệm (a)
+| Tham số | Giá trị |
+| --network_scale | 0,001 (chạy thử), chính thức 0,001–0,005 |
+| --load_scale | 1,0; 1,5; 2,0 |
+| Số lần lặp mỗi cấu hình | 2 (tối thiểu 1 nếu không đủ thời gian) |
+| Chỉ số đo | Thời gian tới byte đầu (TTFB), tới byte cuối (TTLB), thông lượng, tỉ lệ lỗi, thời gian dựng circuit |
+
+## Kịch bản thí nghiệm (d2): kẻ tấn công kiểm soát một phần băng thông
+
+Từ log OnionTrace (sự kiện CIRC) của thí nghiệm (a), nhóm chọn các nhóm relay có tổng băng thông chiếm 5%, 10% và 20% làm "relay của kẻ tấn công". Sau đó nhóm đếm tỉ lệ circuit có **cả Guard và Exit** thuộc kẻ tấn công – điều kiện đủ cho tấn công tương quan lưu lượng [@johnson13]. Kết quả mô phỏng sẽ được so sánh với ước lượng lý thuyết: nếu kẻ tấn công nắm tỉ lệ g trọng số chọn ở vị trí Guard và tỉ lệ e ở vị trí Exit, xác suất một circuit bị lộ xấp xỉ g × e.
+
+## Kết quả
+
+> Chưa thực hiện – kết quả và biểu đồ sẽ được bổ sung trong báo cáo cuối kỳ.
+
+# KẾT LUẬN
+
+## Kết quả đạt được đến giữa kỳ
+
+- Hoàn thành tìm hiểu và trình bày tổng quan về quyền riêng tư, ẩn danh và các phương pháp bảo vệ (Chương 1).
+- Hoàn thành phần lớn cơ sở lý thuyết và phân tích kiến trúc, giao thức của Tor kèm 6 hình minh hoạ (Chương 2, 3).
+- Xác định công cụ, môi trường và kịch bản mô phỏng; đối chiếu yêu cầu hệ thống của Shadow và tornettools với tài liệu chính thức (Chương 4, 5).
+
+## Tiến độ hiện tại và kế hoạch
+
+TABLE: Bảng 6.1: Tiến độ và phân công công việc
+| Công việc | Phụ trách | Thời hạn | Trạng thái |
+| Tổng quan, lý thuyết (Ch1, Ch2) | Dũng | 17/11/2026 | Đã có bản nháp |
+| Kiến trúc, giao thức Tor, hình vẽ (Ch3) | Dũng | 17/11/2026 | Đã có bản nháp |
+| Review nội dung Ch1–Ch3 | Hiệp | 20/11/2026 | Đang thực hiện |
+| Cài Docker, Shadow, chạy ví dụ nhỏ | Khoa (Hiệp hỗ trợ) | 19/11/2026 | Đang thực hiện |
+| tornettools: stage, generate, chạy thử 0,1% | Khoa | 21/11/2026 | Chưa bắt đầu |
+| Thí nghiệm (a) chính thức (chạy qua đêm) | Dũng (máy 24 GB) | 24/11/2026 | Chưa bắt đầu |
+| Script và phân tích thí nghiệm (d2) | Khoa, Hiệp | 25/11/2026 | Chưa bắt đầu |
+| Hoàn thiện Ch4–Ch6, báo cáo cuối kỳ | Cả nhóm | 27/11/2026 | Chưa bắt đầu |
+| Slide (~20 trang), video demo dự phòng | Dũng | 28/11/2026 | Chưa bắt đầu |
+
+## Hướng phát triển
+
+- Thêm relay độc hại mới vào cấu hình mạng (phương án d1) thay vì chỉ định relay có sẵn.
+- So sánh kết quả với công cụ mô phỏng chọn đường TorPS [@research-tools].
+- Thử nghiệm ảnh hưởng của congestion control hoặc Conflux lên hiệu năng.
+
+=== ABBR
+AS | Autonomous System | Hệ thống tự trị
+DNS | Domain Name System | Hệ thống phân giải tên miền
+DoH | DNS over HTTPS | DNS qua HTTPS
+DoT | DNS over TLS | DNS qua TLS
+HSDir | Hidden Service Directory | Thư mục lưu descriptor của onion service
+IP | Internet Protocol | Giao thức Internet / địa chỉ IP
+ISP | Internet Service Provider | Nhà cung cấp dịch vụ Internet
+IXP | Internet Exchange Point | Điểm trung chuyển Internet
+MTBF | Mean Time Between Failures | Thời gian trung bình giữa hai lần lỗi
+OP | Onion Proxy | Phần mềm Tor phía người dùng
+OR | Onion Router | Relay trong mạng Tor
+PT | Pluggable Transport | Lớp ngụy trang lưu lượng Tor
+RP | Rendezvous Point | Điểm hẹn trong kết nối onion service
+RTT | Round-Trip Time | Thời gian khứ hồi
+SOCKS | Socket Secure | Giao thức proxy tầng phiên
+TLS | Transport Layer Security | Giao thức bảo mật tầng giao vận
+Tor | The Onion Router | Mạng ẩn danh định tuyến củ hành
+TTFB | Time To First Byte | Thời gian tới byte đầu tiên
+TTLB | Time To Last Byte | Thời gian tới byte cuối cùng
+VPN | Virtual Private Network | Mạng riêng ảo
+
+=== REFS
+tor-design | R. Dingledine, N. Mathewson, and P. Syverson, "Tor: The second-generation onion router," in *Proc. 13th USENIX Security Symposium*, San Diego, CA, USA, Aug. 2004.
+tor-spec | The Tor Project, "Tor specifications." [Online]. Available: https://spec.torproject.org/ (accessed Nov. 15, 2026).
+tor-metrics | The Tor Project, "Tor Metrics: Relays and bridges; Directly connecting users." [Online]. Available: https://metrics.torproject.org/ (accessed Nov. 15, 2026).
+tor-authdirs | The Tor Project, "auth_dirs.inc," tor source code, main branch. [Online]. Available: https://gitlab.torproject.org/tpo/core/tor/-/blob/main/src/app/config/auth_dirs.inc (accessed Nov. 15, 2026).
+research-tools | The Tor Project, "Research tools." [Online]. Available: https://research.torproject.org/tools/ (accessed Nov. 15, 2026).
+rfc7258 | S. Farrell and H. Tschofenig, "Pervasive monitoring is an attack," IETF, RFC 7258, May 2014, doi: 10.17487/RFC7258.
+rfc8446 | E. Rescorla, "The Transport Layer Security (TLS) protocol version 1.3," IETF, RFC 8446, Aug. 2018.
+rfc7858 | Z. Hu, L. Zhu, J. Heidemann, A. Mankin, D. Wessels, and P. Hoffman, "Specification for DNS over Transport Layer Security (TLS)," IETF, RFC 7858, May 2016.
+rfc8484 | P. Hoffman and P. McManus, "DNS queries over HTTPS (DoH)," IETF, RFC 8484, Oct. 2018.
+pfitzmann-terms | A. Pfitzmann and M. Hansen, "A terminology for talking about privacy by data minimization: Anonymity, unlinkability, undetectability, unobservability, pseudonymity, and identity management," v0.34, Aug. 2010. [Online]. Available: https://dud.inf.tu-dresden.de/Anon_Terminology.shtml
+chaum81 | D. L. Chaum, "Untraceable electronic mail, return addresses, and digital pseudonyms," *Communications of the ACM*, vol. 24, no. 2, pp. 84–90, Feb. 1981, doi: 10.1145/358549.358563.
+syverson97 | P. F. Syverson, D. M. Goldschlag, and M. G. Reed, "Anonymous connections and onion routing," in *Proc. 1997 IEEE Symposium on Security and Privacy*, 1997, pp. 44–54, doi: 10.1109/SECPRI.1997.601314.
+johnson13 | A. Johnson, C. Wacek, R. Jansen, M. Sherr, and P. Syverson, "Users get routed: Traffic correlation on Tor by realistic adversaries," in *Proc. 2013 ACM SIGSAC Conference on Computer and Communications Security (CCS)*, 2013, pp. 337–348, doi: 10.1145/2508859.2516651.
+panchenko11 | A. Panchenko, L. Niessen, A. Zinnen, and T. Engel, "Website fingerprinting in onion routing based anonymization networks," in *Proc. 10th Annual ACM Workshop on Privacy in the Electronic Society (WPES)*, 2011, pp. 103–114, doi: 10.1145/2046556.2046570.
+eckersley | P. Eckersley, "How unique is your web browser?" in *Privacy Enhancing Technologies (PETS 2010)*, Lecture Notes in Computer Science, Springer, 2010, pp. 1–18, doi: 10.1007/978-3-642-14527-8_1.
+shadow-ndss | R. Jansen and N. Hopper, "Shadow: Running Tor in a box for accurate and efficient experimentation," in *Proc. Network and Distributed System Security Symposium (NDSS)*, 2012.
+shadow-docs | The Shadow Project, "Shadow documentation: Supported platforms; Simple Tor network example." [Online]. Available: https://shadow.github.io/docs/guide/ (accessed Nov. 15, 2026).
+tornettools | The Shadow Project, "tornettools," GitHub repository. [Online]. Available: https://github.com/shadow/tornettools (accessed Nov. 15, 2026).
+neverenough | R. Jansen, J. Tracey, and I. Goldberg, "Once is never enough: Foundations for sound statistical inference in Tor network experimentation," in *Proc. 30th USENIX Security Symposium*, 2021.
+oniontrace | The Shadow Project, "OnionTrace," GitHub repository. [Online]. Available: https://github.com/shadow/oniontrace (accessed Nov. 15, 2026).
+cc-blog | M. Perry, "Congestion control arrives in Tor 0.4.7-stable!," Tor Project Blog, May 4, 2022. [Online]. Available: https://blog.torproject.org/congestion-contrl-047/
+arti-blog | N. Mathewson, "Arti 1.0.0 is released: Our Rust Tor implementation is ready for production use," Tor Project Blog, Sep. 2, 2022. [Online]. Available: https://blog.torproject.org/arti_100_released/

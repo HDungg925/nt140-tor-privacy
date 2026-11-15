@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="620" viewBox="0 0 1600 620">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect width="1600" height="620" fill="#FFFFFF"/>
+<text x="215.0" y="74.1" font-family="Arial" font-size="28" font-weight="bold" fill="#222222" text-anchor="middle">Client gửi đi</text>
+<rect x="30" y="110" width="370" height="380" rx="18" fill="#D5E8D4" stroke="#82B366" stroke-width="3"/>
+<text x="215.0" y="144.0" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle"></text>
+<text x="215.0" y="145.8" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Lớp K1 (Guard)</text>
+<rect x="58" y="172" width="314" height="298" rx="18" fill="#FFF2CC" stroke="#D6B656" stroke-width="3"/>
+<text x="215.0" y="206.0" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle"></text>
+<text x="215.0" y="207.8" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Lớp K2 (Middle)</text>
+<rect x="86" y="234" width="258" height="216" rx="18" fill="#FFE6CC" stroke="#D79B00" stroke-width="3"/>
+<text x="215.0" y="268.0" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle"></text>
+<text x="215.0" y="269.8" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Lớp K3 (Exit)</text>
+<rect x="114" y="296" width="202" height="134" rx="18" fill="#F5F5F5" stroke="#666666" stroke-width="3"/>
+<text x="215.0" y="355.2" font-family="Arial" font-size="26" font-weight="bold" fill="#111111" text-anchor="middle">Dữ liệu</text>
+<text x="215.0" y="387.7" font-family="Arial" font-size="26" font-weight="bold" fill="#111111" text-anchor="middle">(gói tin gốc)</text>
+<text x="605.0" y="74.1" font-family="Arial" font-size="28" font-weight="bold" fill="#222222" text-anchor="middle">Sau khi qua Guard</text>
+<rect x="420" y="110" width="370" height="380" rx="18" fill="#FFF2CC" stroke="#D6B656" stroke-width="3"/>
+<text x="605.0" y="144.0" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle"></text>
+<text x="605.0" y="145.8" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Lớp K2 (Middle)</text>
+<rect x="448" y="172" width="314" height="298" rx="18" fill="#FFE6CC" stroke="#D79B00" stroke-width="3"/>
+<text x="605.0" y="206.0" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle"></text>
+<text x="605.0" y="207.8" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Lớp K3 (Exit)</text>
+<rect x="476" y="234" width="258" height="216" rx="18" fill="#F5F5F5" stroke="#666666" stroke-width="3"/>
+<text x="605.0" y="334.2" font-family="Arial" font-size="26" font-weight="bold" fill="#111111" text-anchor="middle">Dữ liệu</text>
+<text x="605.0" y="366.7" font-family="Arial" font-size="26" font-weight="bold" fill="#111111" text-anchor="middle">(gói tin gốc)</text>
+<text x="995.0" y="74.1" font-family="Arial" font-size="28" font-weight="bold" fill="#222222" text-anchor="middle">Sau khi qua Middle</text>
+<rect x="810" y="110" width="370" height="380" rx="18" fill="#FFE6CC" stroke="#D79B00" stroke-width="3"/>
+<text x="995.0" y="144.0" font-family="Arial" font-size="22" font-weight="normal" fill="#111111" text-anchor="middle"></text>
+<text x="995.0" y="145.8" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Lớp K3 (Exit)</text>
+<rect x="838" y="172" width="314" height="298" rx="18" fill="#F5F5F5" stroke="#666666" stroke-width="3"/>
+<text x="995.0" y="313.2" font-family="Arial" font-size="26" font-weight="bold" fill="#111111" text-anchor="middle">Dữ liệu</text>
+<text x="995.0" y="345.7" font-family="Arial" font-size="26" font-weight="bold" fill="#111111" text-anchor="middle">(gói tin gốc)</text>
+<text x="1385.0" y="74.1" font-family="Arial" font-size="28" font-weight="bold" fill="#222222" text-anchor="middle">Sau khi qua Exit</text>
+<rect x="1200" y="110" width="370" height="380" rx="18" fill="#F5F5F5" stroke="#666666" stroke-width="3"/>
+<text x="1385.0" y="292.2" font-family="Arial" font-size="26" font-weight="bold" fill="#111111" text-anchor="middle">Dữ liệu</text>
+<text x="1385.0" y="324.7" font-family="Arial" font-size="26" font-weight="bold" fill="#111111" text-anchor="middle">(gói tin gốc)</text>
+<line x1="402" y1="300" x2="418" y2="300" stroke="#333333" stroke-width="4" marker-end="url(#a)"/>
+<line x1="792" y1="300" x2="808" y2="300" stroke="#333333" stroke-width="4" marker-end="url(#a)"/>
+<line x1="1182" y1="300" x2="1198" y2="300" stroke="#333333" stroke-width="4" marker-end="url(#a)"/>
+<text x="800.0" y="552.8" font-family="Arial" font-size="24" font-weight="normal" fill="#222222" text-anchor="middle">Client mã hoá 3 lớp (K3 → K2 → K1). Mỗi relay chỉ gỡ được đúng 1 lớp bằng khoá của mình.</text>
+<text x="800.0" y="582.8" font-family="Arial" font-size="24" font-weight="normal" fill="#222222" text-anchor="middle">Chiều về làm ngược lại: mỗi relay thêm 1 lớp, client gỡ cả 3.</text>
+</svg>
