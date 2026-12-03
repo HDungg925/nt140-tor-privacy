@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kiến trúc tổng thể mạng Tor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f6f3fa;   /* lavender-white (profile nt140-tor) */
+      --color-ink:     #1f1530;   /* deep plum */
+      --color-muted:   #5e4f77;   /* dusk violet */
+      --color-accent:  #9a5700;   /* deep amber */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      /* Instrument Serif has no Vietnamese subset: Noto Serif carries the diacritics */
+      --font-serif:    'Noto Serif', 'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1320px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · NT140 nhóm 6 · bản cho máy chiếu</p>
+    <h1>Kiến trúc tổng thể mạng Tor</h1>
+
+    <!-- Projector variant: type ramp raised above the skill's presentation ramp
+         (names 24, labels 18, legend 16) and strokes thickened for washed-out projectors.
+         Type tags dropped: names already identify every box. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tor-architecture-title tor-architecture-desc">
+        <title id="tor-architecture-title">Kiến trúc tổng thể mạng Tor</title>
+        <desc id="tor-architecture-desc">Relay gửi descriptor lên directory authority, người dùng tải consensus rồi dựng circuit qua Guard, Middle, Exit tới website; khi Tor bị chặn, bridge thay cho Guard.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5e4f77"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9a5700"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6a3d9a"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f6f3fa"/>
+
+        <!-- ===== Zone: public relay network ===== -->
+        <rect x="288" y="252" width="712" height="184" rx="8"
+              fill="rgba(31,21,48,0.04)" stroke="rgba(31,21,48,0.28)" stroke-width="1.2"/>
+        <rect x="300" y="236" width="280" height="32" rx="2" fill="#f6f3fa"/>
+        <text x="440" y="260" fill="#5e4f77" font-size="22" font-weight="600" font-family="'Geist', system-ui, sans-serif"
+              text-anchor="middle">Mạng relay công khai</text>
+
+        <!-- ===== Arrows (behind boxes) ===== -->
+        <!-- 1: relays publish descriptors to the directory authorities -->
+        <line x1="644" y1="300" x2="644" y2="168" stroke="#5e4f77" stroke-width="2" marker-end="url(#arrow)"/>
+        <!-- 2: client downloads the consensus -->
+        <path d="M 488,108 H 148 Q 140,108 140,116 V 290"
+              fill="none" stroke="#5e4f77" stroke-width="2" marker-end="url(#arrow)"/>
+        <!-- 3: circuit client -> Guard -> Middle -> Exit (headline path) -->
+        <line x1="240" y1="352" x2="308" y2="352" stroke="#9a5700" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+        <line x1="504" y1="352" x2="540" y2="352" stroke="#9a5700" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+        <line x1="736" y1="352" x2="772" y2="352" stroke="#9a5700" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+        <!-- 4: Exit opens the TCP connection to the website -->
+        <line x1="968" y1="352" x2="1034" y2="352" stroke="#6a3d9a" stroke-width="2" marker-end="url(#arrow-link)"/>
+        <!-- Bridge path when Tor is blocked: client -> Bridge -> Middle (bridge replaces Guard) -->
+        <path d="M 140,404 V 532 Q 140,540 148,540 H 308"
+              fill="none" stroke="#5e4f77" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+        <path d="M 504,540 H 636 Q 644,540 644,532 V 416"
+              fill="none" stroke="#5e4f77" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+
+        <!-- ===== Arrow labels (opaque masks, 8px off the stroke) ===== -->
+        <rect x="652" y="196" width="128" height="24" rx="2" fill="#f6f3fa"/>
+        <text x="716" y="214" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">DESCRIPTOR</text>
+
+        <rect x="244" y="76" width="116" height="24" rx="2" fill="#f6f3fa"/>
+        <text x="302" y="94" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">CONSENSUS</text>
+
+        <rect x="982" y="320" width="52" height="24" rx="2" fill="#f6f3fa"/>
+        <text x="1008" y="338" fill="#6a3d9a" font-size="18" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">TCP</text>
+
+        <rect x="148" y="448" width="140" height="24" rx="2" fill="#f6f3fa"/>
+        <text x="218" y="466" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle">KHI BỊ CHẶN</text>
+
+        <!-- ===== Step badges (match ①–④ in the report text) ===== -->
+        <circle cx="804" cy="208" r="14" fill="#1f1530"/>
+        <text x="804" y="214" fill="#f6f3fa" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">1</text>
+        <circle cx="224" cy="88" r="14" fill="#1f1530"/>
+        <text x="224" y="94" fill="#f6f3fa" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">2</text>
+        <circle cx="276" cy="324" r="14" fill="#9a5700"/>
+        <text x="276" y="330" fill="#ffffff" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">3</text>
+        <circle cx="1008" cy="296" r="14" fill="#1f1530"/>
+        <text x="1008" y="302" fill="#f6f3fa" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">4</text>
+
+        <!-- ===== Nodes ===== -->
+        <!-- Người dùng (input) -->
+        <rect x="40" y="300" width="200" height="104" rx="6" fill="#f6f3fa"/>
+        <rect x="40" y="300" width="200" height="104" rx="6" fill="rgba(94,79,119,0.14)" stroke="#5e4f77" stroke-width="1.6"/>
+        <text x="140" y="348" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Người dùng</text>
+        <text x="140" y="378" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Tor Browser</text>
+
+        <!-- Directory Authority (store) -->
+        <rect x="488" y="56" width="312" height="104" rx="6" fill="#f6f3fa"/>
+        <rect x="488" y="56" width="312" height="104" rx="6" fill="rgba(31,21,48,0.07)" stroke="#5e4f77" stroke-width="1.6"/>
+        <text x="644" y="104" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Directory Authority</text>
+        <text x="644" y="134" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">9 máy chủ · consensus</text>
+
+        <!-- Guard (backend) -->
+        <rect x="320" y="300" width="184" height="104" rx="6" fill="#f6f3fa"/>
+        <rect x="320" y="300" width="184" height="104" rx="6" fill="#ffffff" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="412" y="348" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Guard</text>
+        <text x="412" y="378" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">chặng vào</text>
+
+        <!-- Middle (backend) -->
+        <rect x="552" y="300" width="184" height="104" rx="6" fill="#f6f3fa"/>
+        <rect x="552" y="300" width="184" height="104" rx="6" fill="#ffffff" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="644" y="348" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Middle</text>
+        <text x="644" y="378" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">chặng giữa</text>
+
+        <!-- Exit (backend) -->
+        <rect x="784" y="300" width="184" height="104" rx="6" fill="#f6f3fa"/>
+        <rect x="784" y="300" width="184" height="104" rx="6" fill="#ffffff" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="876" y="348" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Exit</text>
+        <text x="876" y="378" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">chặng ra</text>
+
+        <!-- Website (external) -->
+        <rect x="1048" y="300" width="192" height="104" rx="6" fill="#f6f3fa"/>
+        <rect x="1048" y="300" width="192" height="104" rx="6" fill="rgba(31,21,48,0.05)" stroke="rgba(31,21,48,0.50)" stroke-width="1.6"/>
+        <text x="1144" y="348" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Website</text>
+        <text x="1144" y="378" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">thấy IP Exit</text>
+
+        <!-- Bridge (optional) -->
+        <rect x="320" y="492" width="184" height="96" rx="6" fill="#f6f3fa"/>
+        <rect x="320" y="492" width="184" height="96" rx="6" fill="rgba(31,21,48,0.03)" stroke="#5e4f77" stroke-width="1.6" stroke-dasharray="6,4"/>
+        <text x="412" y="536" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bridge</text>
+        <text x="412" y="566" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">thay Guard</text>
+
+        <!-- ===== Legend strip ===== -->
+        <line x1="40" y1="620" x2="1240" y2="620" stroke="rgba(31,21,48,0.20)" stroke-width="1"/>
+        <line x1="40" y1="657" x2="76" y2="657" stroke="#9a5700" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+        <text x="88" y="664" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif">Circuit 3 chặng</text>
+
+        <line x1="308" y1="657" x2="344" y2="657" stroke="#6a3d9a" stroke-width="2" marker-end="url(#arrow-link)"/>
+        <text x="356" y="664" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif">Ra Internet</text>
+
+        <line x1="528" y1="657" x2="564" y2="657" stroke="#5e4f77" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="576" y="664" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif">Trao đổi danh bạ</text>
+
+        <line x1="808" y1="657" x2="844" y2="657" stroke="#5e4f77" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+        <text x="856" y="664" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif">Dự phòng khi bị chặn</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

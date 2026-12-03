@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ai biết gì trong một circuit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f6f3fa;   /* lavender-white (profile nt140-tor) */
+      --color-ink:     #1f1530;   /* deep plum */
+      --color-muted:   #5e4f77;   /* dusk violet */
+      --color-accent:  #9a5700;   /* deep amber */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      /* Instrument Serif has no Vietnamese subset: Noto Serif carries the diacritics */
+      --font-serif:    'Noto Serif', 'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1320px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · NT140 nhóm 6 · bản cho máy chiếu</p>
+    <h1>Ai biết gì trong một circuit</h1>
+
+    <!-- Projector variant, same conventions as fig_architecture.html (docs/VAN_DE_BAN_GIUA_KY.md, C6):
+         names 24, sublabels/arrow labels 18, zone labels 22/600, legend 20; strokes 1.6-2.4; no type tags. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig_circuit-title fig_circuit-desc">
+        <title id="fig_circuit-title">Ai biết gì trong một circuit</title>
+        <desc id="fig_circuit-desc">Người dùng đi qua Guard, Middle, Exit tới website; Guard biết IP người dùng, Exit biết đích đến, không relay nào biết cả hai.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5e4f77"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9a5700"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6a3d9a"/></marker>
+          <marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f1530"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f6f3fa"/>
+
+        <!-- Zone: public relay network -->
+        <rect x="272" y="40" width="736" height="512" rx="8" fill="rgba(31,21,48,0.04)" stroke="rgba(31,21,48,0.28)" stroke-width="1.2"/>
+        <rect x="284" y="24" width="200" height="32" rx="2" fill="#f6f3fa"/>
+        <text x="384" y="48" fill="#5e4f77" font-size="22" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Circuit 3 chặng</text>
+
+        <!-- Arrows (behind boxes): circuit = accent, Exit -> website = link -->
+        <line x1="232" y1="116" x2="280" y2="116" stroke="#9a5700" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+        <line x1="484" y1="116" x2="532" y2="116" stroke="#9a5700" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+        <line x1="736" y1="116" x2="784" y2="116" stroke="#9a5700" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+        <line x1="988" y1="116" x2="1036" y2="116" stroke="#6a3d9a" stroke-width="2" marker-end="url(#arrow-link)"/>
+
+        <!-- Arrow labels: channel type, above the stroke -->
+        <rect x="238" y="86" width="48" height="24" rx="2" fill="#f6f3fa"/>
+        <text x="262" y="104" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TLS</text>
+        <rect x="490" y="86" width="48" height="24" rx="2" fill="#f6f3fa"/>
+        <text x="514" y="104" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TLS</text>
+        <rect x="742" y="86" width="48" height="24" rx="2" fill="#f6f3fa"/>
+        <text x="766" y="104" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TLS</text>
+        <rect x="994" y="86" width="48" height="24" rx="2" fill="#f6f3fa"/>
+        <text x="1018" y="104" fill="#6a3d9a" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TCP</text>
+
+        <!-- Nodes: name row -->
+        <rect x="40" y="64" width="192" height="104" rx="6" fill="#f6f3fa"/>
+        <rect x="40" y="64" width="192" height="104" rx="6" fill="rgba(94,79,119,0.14)" stroke="#5e4f77" stroke-width="1.6"/>
+        <text x="136" y="112" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Người dùng</text>
+        <text x="136" y="142" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Tor Browser</text>
+        <rect x="292" y="64" width="192" height="104" rx="6" fill="#f6f3fa"/>
+        <rect x="292" y="64" width="192" height="104" rx="6" fill="#ffffff" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="388" y="112" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Guard</text>
+        <text x="388" y="142" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">chặng vào</text>
+        <rect x="544" y="64" width="192" height="104" rx="6" fill="#f6f3fa"/>
+        <rect x="544" y="64" width="192" height="104" rx="6" fill="#ffffff" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="640" y="112" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Middle</text>
+        <text x="640" y="142" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">chặng giữa</text>
+        <rect x="796" y="64" width="192" height="104" rx="6" fill="#f6f3fa"/>
+        <rect x="796" y="64" width="192" height="104" rx="6" fill="#ffffff" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="892" y="112" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Exit</text>
+        <text x="892" y="142" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">chặng ra</text>
+        <rect x="1048" y="64" width="192" height="104" rx="6" fill="#f6f3fa"/>
+        <rect x="1048" y="64" width="192" height="104" rx="6" fill="rgba(31,21,48,0.05)" stroke="rgba(31,21,48,0.50)" stroke-width="1.6"/>
+        <text x="1144" y="112" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Website</text>
+        <text x="1144" y="142" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">máy đích</text>
+
+        <!-- Knowledge cards: BIẾT / KHÔNG BIẾT under each party -->
+        <rect x="40" y="216" width="192" height="152" rx="6" fill="#f6f3fa"/>
+        <rect x="40" y="216" width="192" height="152" rx="6" fill="rgba(94,79,119,0.08)" stroke="#5e4f77" stroke-width="1.6"/>
+        <text x="136" y="248" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">BIẾT</text>
+        <text x="136" y="282" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">cả đường đi</text>
+        <rect x="292" y="216" width="192" height="152" rx="6" fill="#f6f3fa"/>
+        <rect x="292" y="216" width="192" height="152" rx="6" fill="rgba(154,87,0,0.08)" stroke="#9a5700" stroke-width="2.4"/>
+        <text x="388" y="248" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">BIẾT</text>
+        <text x="388" y="282" fill="#9a5700" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">IP người dùng</text>
+        <text x="388" y="312" fill="#9a5700" font-size="18" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">“AI”</text>
+        <rect x="544" y="216" width="192" height="152" rx="6" fill="#f6f3fa"/>
+        <rect x="544" y="216" width="192" height="152" rx="6" fill="#ffffff" stroke="rgba(31,21,48,0.50)" stroke-width="1.6"/>
+        <text x="640" y="248" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">BIẾT</text>
+        <text x="640" y="282" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Guard và Exit</text>
+        <rect x="796" y="216" width="192" height="152" rx="6" fill="#f6f3fa"/>
+        <rect x="796" y="216" width="192" height="152" rx="6" fill="rgba(154,87,0,0.08)" stroke="#9a5700" stroke-width="2.4"/>
+        <text x="892" y="248" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">BIẾT</text>
+        <text x="892" y="282" fill="#9a5700" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">đích đến</text>
+        <text x="892" y="312" fill="#9a5700" font-size="18" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">“ĐI ĐÂU”</text>
+        <rect x="1048" y="216" width="192" height="152" rx="6" fill="#f6f3fa"/>
+        <rect x="1048" y="216" width="192" height="152" rx="6" fill="rgba(31,21,48,0.03)" stroke="rgba(31,21,48,0.50)" stroke-width="1.6"/>
+        <text x="1144" y="248" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">BIẾT</text>
+        <text x="1144" y="282" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">IP của Exit</text>
+        <rect x="40" y="392" width="192" height="136" rx="6" fill="#f6f3fa"/>
+        <rect x="40" y="392" width="192" height="136" rx="6" fill="rgba(31,21,48,0.03)" stroke="rgba(31,21,48,0.50)" stroke-width="1.6" stroke-dasharray="6,4"/>
+        <text x="136" y="424" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">KHÔNG BIẾT</text>
+        <text x="136" y="462" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">—</text>
+        <rect x="292" y="392" width="192" height="136" rx="6" fill="#f6f3fa"/>
+        <rect x="292" y="392" width="192" height="136" rx="6" fill="rgba(31,21,48,0.03)" stroke="rgba(31,21,48,0.50)" stroke-width="1.6" stroke-dasharray="6,4"/>
+        <text x="388" y="424" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">KHÔNG BIẾT</text>
+        <text x="388" y="462" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">đích đến</text>
+        <rect x="544" y="392" width="192" height="136" rx="6" fill="#f6f3fa"/>
+        <rect x="544" y="392" width="192" height="136" rx="6" fill="rgba(31,21,48,0.03)" stroke="rgba(31,21,48,0.50)" stroke-width="1.6" stroke-dasharray="6,4"/>
+        <text x="640" y="424" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">KHÔNG BIẾT</text>
+        <text x="640" y="458" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">người dùng,</text>
+        <text x="640" y="484" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">đích đến</text>
+        <rect x="796" y="392" width="192" height="136" rx="6" fill="#f6f3fa"/>
+        <rect x="796" y="392" width="192" height="136" rx="6" fill="rgba(31,21,48,0.03)" stroke="rgba(31,21,48,0.50)" stroke-width="1.6" stroke-dasharray="6,4"/>
+        <text x="892" y="424" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">KHÔNG BIẾT</text>
+        <text x="892" y="462" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">IP người dùng</text>
+        <rect x="1048" y="392" width="192" height="136" rx="6" fill="#f6f3fa"/>
+        <rect x="1048" y="392" width="192" height="136" rx="6" fill="rgba(31,21,48,0.03)" stroke="rgba(31,21,48,0.50)" stroke-width="1.6" stroke-dasharray="6,4"/>
+        <text x="1144" y="424" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">KHÔNG BIẾT</text>
+        <text x="1144" y="462" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">IP người dùng</text>
+
+        <!-- Takeaway + legend strip -->
+        <text x="640" y="588" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Không relay nào biết cả “ai” (IP người dùng) lẫn “đi đâu” (đích đến)</text>
+        <line x1="40" y1="620" x2="1240" y2="620" stroke="rgba(31,21,48,0.20)" stroke-width="1"/>
+        <line x1="40" y1="657" x2="76" y2="657" stroke="#9a5700" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+        <text x="88" y="664" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Circuit 3 chặng</text>
+        <line x1="308" y1="657" x2="344" y2="657" stroke="#6a3d9a" stroke-width="2" marker-end="url(#arrow-link)"/>
+        <text x="356" y="664" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Ra Internet</text>
+        <rect x="528" y="644" width="36" height="24" rx="4" fill="rgba(154,87,0,0.08)" stroke="#9a5700" stroke-width="2.4"/>
+        <text x="576" y="664" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Mảnh thông tin bị tách</text>
+        <rect x="868" y="644" width="36" height="24" rx="4" fill="rgba(31,21,48,0.03)" stroke="rgba(31,21,48,0.50)" stroke-width="1.6" stroke-dasharray="6,4"/>
+        <text x="916" y="664" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Thông tin bị giấu</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -159,6 +159,23 @@ ctr# SCALE=0.001 REPS=2 bash /work/repo/sim/scripts/run_experiment_a.sh
 
 ---
 
+## 7b. Thí nghiệm (d2) – kẻ tấn công kiểm soát 5%, 10%, 20% băng thông
+
+Chạy sau khi thí nghiệm (a) xong (dùng lại dữ liệu, không cần mô phỏng thêm):
+
+```bash
+ctr# bash /work/repo/sim/scripts/run_experiment_d2.sh
+```
+
+- Script đọc consensus trong `shadow.data/hosts/*/cached-*consensus` và sự kiện `650 CIRC ... BUILT`
+  (PURPOSE=GENERAL) trong log OnionTrace của các host client.
+- Với mỗi mức f, chọn ngẫu nhiên relay Guard và Exit tới khi đủ f băng thông (lặp 30 lần), đếm tỉ lệ circuit có
+  **cả Guard và Exit** thuộc kẻ tấn công, so với ước lượng lý thuyết g × e.
+- Kết quả: `$DATA_DIR/runs/<run>/d2/d2_plot.png` (dùng cho báo cáo/slide) và bảng gộp `$DATA_DIR/plots/d2_all.csv`.
+- Script đã được kiểm thử với dữ liệu giả lập: `python3 -m unittest sim/scripts/tests/test_analyze_d2.py`.
+
+---
+
 ## 8. Xử lý sự cố thường gặp
 
 | Hiện tượng | Cách xử lý |

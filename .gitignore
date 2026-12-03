@@ -19,3 +19,10 @@ Thumbs.db
 # File tạm của Word
 ~$*.docx
 ~$*.pptx
+
+CLAUDE.md
+
+# Thư viện Node khi dựng lại slide (npm install trong slides/src)
+node_modules/
+slides/src/package.json
+slides/src/package-lock.json

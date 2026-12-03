@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mã hoá nhiều lớp và gỡ lớp tại từng relay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f6f3fa;   /* lavender-white (profile nt140-tor) */
+      --color-ink:     #1f1530;   /* deep plum */
+      --color-muted:   #5e4f77;   /* dusk violet */
+      --color-accent:  #9a5700;   /* deep amber */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      /* Instrument Serif has no Vietnamese subset: Noto Serif carries the diacritics */
+      --font-serif:    'Noto Serif', 'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1320px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Nested · NT140 nhóm 6 · bản cho máy chiếu</p>
+    <h1>Mã hoá nhiều lớp và gỡ lớp tại từng relay</h1>
+
+    <!-- Projector variant, same conventions as fig_architecture.html (docs/VAN_DE_BAN_GIUA_KY.md, C6):
+         names 24, sublabels/arrow labels 18, zone labels 22/600, legend 20; strokes 1.6-2.4; no type tags. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig_onion_layers-title fig_onion_layers-desc">
+        <title id="fig_onion_layers-title">Mã hoá nhiều lớp và gỡ lớp tại từng relay</title>
+        <desc id="fig_onion_layers-desc">Client bọc dữ liệu bằng ba lớp K1, K2, K3; Guard gỡ lớp K1, Middle gỡ lớp K2, Exit gỡ lớp K3 và chuyển dữ liệu gốc tới website.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5e4f77"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9a5700"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6a3d9a"/></marker>
+          <marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f1530"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f6f3fa"/>
+
+        <!-- Peel arrows (behind boxes): left column, one per relay -->
+        <line x1="92" y1="140" x2="92" y2="180" stroke="#9a5700" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+        <line x1="92" y1="276" x2="92" y2="316" stroke="#9a5700" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+        <line x1="92" y1="412" x2="92" y2="452" stroke="#9a5700" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+
+        <!-- Peel labels: right of the vertical stroke, 10px gap -->
+        <rect x="102" y="148" width="192" height="24" rx="2" fill="#f6f3fa"/>
+        <text x="198" y="166" fill="#9a5700" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Guard gỡ lớp K1</text>
+        <rect x="102" y="284" width="204" height="24" rx="2" fill="#f6f3fa"/>
+        <text x="204" y="302" fill="#9a5700" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Middle gỡ lớp K2</text>
+        <rect x="102" y="420" width="180" height="24" rx="2" fill="#f6f3fa"/>
+        <text x="192" y="438" fill="#9a5700" font-size="20" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Exit gỡ lớp K3</text>
+
+        <!-- Rows: nested layers, outermost first -->
+        <text x="40" y="100" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Client gửi đi</text>
+        <rect x="360" y="48" width="760" height="88" rx="6" fill="#f6f3fa"/>
+        <rect x="360" y="48" width="760" height="88" rx="6" fill="#ffffff" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="444" y="90" fill="#1f1530" font-size="22" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Lớp K1</text>
+        <text x="444" y="114" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Guard</text>
+        <rect x="528" y="56" width="576" height="72" rx="6" fill="#f6f3fa"/>
+        <rect x="528" y="56" width="576" height="72" rx="6" fill="rgba(94,79,119,0.10)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="612" y="90" fill="#1f1530" font-size="22" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Lớp K2</text>
+        <text x="612" y="114" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Middle</text>
+        <rect x="696" y="64" width="392" height="56" rx="6" fill="#f6f3fa"/>
+        <rect x="696" y="64" width="392" height="56" rx="6" fill="rgba(94,79,119,0.20)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="780" y="90" fill="#1f1530" font-size="22" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Lớp K3</text>
+        <text x="780" y="114" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Exit</text>
+        <rect x="872" y="72" width="200" height="40" rx="6" fill="#f6f3fa"/>
+        <rect x="872" y="72" width="200" height="40" rx="6" fill="rgba(31,21,48,0.07)" stroke="#5e4f77" stroke-width="1.6"/>
+        <text x="972" y="100" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Dữ liệu gốc</text>
+        <text x="40" y="236" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Sau Guard</text>
+        <rect x="528" y="184" width="576" height="88" rx="6" fill="#f6f3fa"/>
+        <rect x="528" y="184" width="576" height="88" rx="6" fill="rgba(94,79,119,0.10)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="612" y="226" fill="#1f1530" font-size="22" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Lớp K2</text>
+        <text x="612" y="250" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Middle</text>
+        <rect x="696" y="192" width="392" height="72" rx="6" fill="#f6f3fa"/>
+        <rect x="696" y="192" width="392" height="72" rx="6" fill="rgba(94,79,119,0.20)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="780" y="226" fill="#1f1530" font-size="22" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Lớp K3</text>
+        <text x="780" y="250" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Exit</text>
+        <rect x="872" y="200" width="200" height="56" rx="6" fill="#f6f3fa"/>
+        <rect x="872" y="200" width="200" height="56" rx="6" fill="rgba(31,21,48,0.07)" stroke="#5e4f77" stroke-width="1.6"/>
+        <text x="972" y="236" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Dữ liệu gốc</text>
+        <text x="40" y="372" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Sau Middle</text>
+        <rect x="696" y="320" width="392" height="88" rx="6" fill="#f6f3fa"/>
+        <rect x="696" y="320" width="392" height="88" rx="6" fill="rgba(94,79,119,0.20)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="780" y="362" fill="#1f1530" font-size="22" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Lớp K3</text>
+        <text x="780" y="386" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Exit</text>
+        <rect x="872" y="328" width="200" height="72" rx="6" fill="#f6f3fa"/>
+        <rect x="872" y="328" width="200" height="72" rx="6" fill="rgba(31,21,48,0.07)" stroke="#5e4f77" stroke-width="1.6"/>
+        <text x="972" y="372" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Dữ liệu gốc</text>
+        <text x="40" y="508" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Sau Exit</text>
+        <rect x="872" y="456" width="200" height="88" rx="6" fill="#f6f3fa"/>
+        <rect x="872" y="456" width="200" height="88" rx="6" fill="rgba(154,87,0,0.08)" stroke="#9a5700" stroke-width="2.4"/>
+        <text x="972" y="508" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Dữ liệu gốc</text>
+
+        <!-- Website hand-off for the last row -->
+        <line x1="1076" y1="500.0" x2="1144" y2="500.0" stroke="#6a3d9a" stroke-width="2" marker-end="url(#arrow-link)"/>
+        <rect x="1156" y="468" width="84" height="64" rx="6" fill="#f6f3fa"/>
+        <rect x="1156" y="468" width="84" height="64" rx="6" fill="rgba(31,21,48,0.05)" stroke="rgba(31,21,48,0.50)" stroke-width="1.6"/>
+        <text x="1198" y="508" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Web</text>
+
+        <!-- Key note + legend strip -->
+        <line x1="40" y1="584" x2="1240" y2="584" stroke="rgba(31,21,48,0.20)" stroke-width="1"/>
+        <text x="40" y="622" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="start">K1, K2, K3: khoá chung riêng giữa client và Guard, Middle, Exit (tạo bằng bắt tay ntor).</text>
+        <text x="40" y="656" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Client bọc theo thứ tự K3 → K2 → K1. Chiều về: mỗi relay thêm 1 lớp, client gỡ cả 3.</text>
+        <line x1="40" y1="685" x2="76" y2="685" stroke="#9a5700" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+        <text x="88" y="692" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Relay gỡ 1 lớp bằng khoá của mình</text>
+        <line x1="520" y1="685" x2="556" y2="685" stroke="#6a3d9a" stroke-width="2" marker-end="url(#arrow-link)"/>
+        <text x="568" y="692" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Exit gửi dữ liệu gốc ra Internet</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -20,9 +20,14 @@ report/
   src/update_fields.ps1              cập nhật mục lục/danh mục bằng Word + xuất PDF (Windows)
   figures/*.png | *.drawio | *.svg   hình vẽ (mở .drawio bằng draw.io để chỉnh)
   figures/src/make_figures.py        script sinh hình
-slides/                              slide thuyết trình (sẽ bổ sung)
+slides/
+  Slide_Nhom6_Tor.pptx / .pdf        slide thuyết trình (22 slide, có ghi chú người nói)
+  src/build_slides.js                script dựng slide (pptxgenjs)
+  src/export_pdf.ps1                 xuất PDF bằng PowerPoint (Windows)
 sim/docker/                          Dockerfile + build.sh + run.sh
-sim/scripts/                         các bước mô phỏng 00 → 06, run_experiment_a.sh
+sim/scripts/                         các bước mô phỏng 00 → 06, run_experiment_a.sh,
+                                     analyze_d2.py + run_experiment_d2.sh (thí nghiệm d2)
+sim/scripts/tests/                   kiểm thử analyze_d2.py bằng dữ liệu giả lập
 docs/HUONG_DAN_CAI_DAT.md            hướng dẫn cài đặt & chạy mô phỏng từng bước
 references/verified-facts.md         danh sách thông tin kỹ thuật đã kiểm chứng + nguồn
 ```
@@ -43,6 +48,19 @@ python make_figures.py                                   # sinh .svg + .drawio
 powershell -ExecutionPolicy Bypass -File render_png.ps1  # SVG -> PNG (Microsoft Edge headless)
 ```
 
+## Dựng lại slide (cần Node.js; PowerPoint để xuất PDF)
+
+```bash
+cd slides/src
+npm install pptxgenjs@3.12.0 react-icons@5.3.0 react@18.3.1 react-dom@18.3.1 sharp@0.33.5
+node build_slides.js     # tuỳ chọn: APPLY_THEME=<đường dẫn apply_theme.js> để ghi bảng màu theme vào file
+powershell -ExecutionPolicy Bypass -File export_pdf.ps1 ../Slide_Nhom6_Tor.pptx
+```
+
+Cách đơn giản hơn: sửa trực tiếp file .pptx bằng PowerPoint.
+
 ## Mô phỏng
 
 Xem [docs/HUONG_DAN_CAI_DAT.md](docs/HUONG_DAN_CAI_DAT.md).
+
+Kiểm thử script thí nghiệm (d2): `python -m unittest sim/scripts/tests/test_analyze_d2.py`

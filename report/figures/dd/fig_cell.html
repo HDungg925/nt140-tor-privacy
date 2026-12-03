@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cấu trúc cell 514 byte và body của relay cell</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f6f3fa;   /* lavender-white (profile nt140-tor) */
+      --color-ink:     #1f1530;   /* deep plum */
+      --color-muted:   #5e4f77;   /* dusk violet */
+      --color-accent:  #9a5700;   /* deep amber */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      /* Instrument Serif has no Vietnamese subset: Noto Serif carries the diacritics */
+      --font-serif:    'Noto Serif', 'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1320px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Layer stack · NT140 nhóm 6 · bản cho máy chiếu</p>
+    <h1>Cấu trúc cell 514 byte và body của relay cell</h1>
+
+    <!-- Projector variant, same conventions as fig_architecture.html (docs/VAN_DE_BAN_GIUA_KY.md, C6):
+         names 24, sublabels/arrow labels 18, zone labels 22/600, legend 20; strokes 1.6-2.4; no type tags. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig_cell-title fig_cell-desc">
+        <title id="fig_cell-title">Cấu trúc cell 514 byte và body của relay cell</title>
+        <desc id="fig_cell-desc">Cell cố định gồm CircID 4 byte, Command 1 byte, Body 509 byte; body của relay cell gồm Relay cmd, Recognized, StreamID, Digest, Length, Data tối đa 498 byte và Padding.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5e4f77"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9a5700"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6a3d9a"/></marker>
+          <marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f1530"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f6f3fa"/>
+
+        <!-- Zone labels -->
+        <text x="40" y="64" fill="#5e4f77" font-size="22" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Cell cố định (link protocol ≥ 4): 514 byte</text>
+
+        <!-- Arrow: Body expands into the relay-cell body (behind boxes) -->
+        <line x1="840" y1="188" x2="840" y2="296" stroke="#5e4f77" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="852" y="230" width="204" height="24" rx="2" fill="#f6f3fa"/>
+        <text x="954" y="248" fill="#5e4f77" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">KHI LÀ RELAY CELL</text>
+
+        <!-- Cell header + body -->
+        <rect x="40" y="84" width="200" height="104" fill="#f6f3fa"/>
+        <rect x="40" y="84" width="200" height="104" fill="rgba(31,21,48,0.07)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="140" y="132" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">CircID</text>
+        <text x="140" y="162" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4 byte</text>
+        <rect x="240" y="84" width="200" height="104" fill="#f6f3fa"/>
+        <rect x="240" y="84" width="200" height="104" fill="rgba(31,21,48,0.07)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="340" y="132" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Command</text>
+        <text x="340" y="162" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 byte</text>
+        <rect x="440" y="84" width="800" height="104" fill="#f6f3fa"/>
+        <rect x="440" y="84" width="800" height="104" fill="#ffffff" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="840" y="132" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Body</text>
+        <text x="840" y="162" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">509 byte</text>
+
+        <!-- Relay-cell body -->
+        <text x="40" y="336" fill="#5e4f77" font-size="22" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Body của relay cell (sau khi gỡ đúng lớp): 509 byte</text>
+        <rect x="40" y="356" width="152" height="104" fill="#f6f3fa"/>
+        <rect x="40" y="356" width="152" height="104" fill="rgba(31,21,48,0.07)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="116" y="404" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Relay cmd</text>
+        <text x="116" y="434" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 byte</text>
+        <rect x="192" y="356" width="160" height="104" fill="#f6f3fa"/>
+        <rect x="192" y="356" width="160" height="104" fill="rgba(31,21,48,0.07)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="272" y="404" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Recognized</text>
+        <text x="272" y="434" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2 byte</text>
+        <rect x="352" y="356" width="140" height="104" fill="#f6f3fa"/>
+        <rect x="352" y="356" width="140" height="104" fill="rgba(31,21,48,0.07)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="422" y="404" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">StreamID</text>
+        <text x="422" y="434" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2 byte</text>
+        <rect x="492" y="356" width="120" height="104" fill="#f6f3fa"/>
+        <rect x="492" y="356" width="120" height="104" fill="rgba(31,21,48,0.07)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="552" y="404" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Digest</text>
+        <text x="552" y="434" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4 byte</text>
+        <rect x="612" y="356" width="120" height="104" fill="#f6f3fa"/>
+        <rect x="612" y="356" width="120" height="104" fill="rgba(31,21,48,0.07)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="672" y="404" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Length</text>
+        <text x="672" y="434" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2 byte</text>
+        <rect x="732" y="356" width="324" height="104" fill="#f6f3fa"/>
+        <rect x="732" y="356" width="324" height="104" fill="rgba(154,87,0,0.08)" stroke="#9a5700" stroke-width="2.4"/>
+        <text x="894" y="404" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Data</text>
+        <text x="894" y="434" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">≤ 498 byte</text>
+        <rect x="1056" y="356" width="184" height="104" fill="#f6f3fa"/>
+        <rect x="1056" y="356" width="184" height="104" fill="rgba(31,21,48,0.03)" stroke="#5e4f77" stroke-width="1.6" stroke-dasharray="6,4"/>
+        <text x="1148" y="404" fill="#1f1530" font-size="24" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Padding</text>
+        <text x="1148" y="434" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">phần còn lại</text>
+
+        <!-- Bracket: 11-byte header -->
+        <path d="M 40,476 V 488 H 732 V 476" fill="none" stroke="#5e4f77" stroke-width="2"/>
+        <text x="386" y="516" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tiêu đề relay: 11 byte</text>
+        <path d="M 1056,476 V 488 H 1240 V 476" fill="none" stroke="#5e4f77" stroke-width="2"/>
+        <text x="1148" y="516" fill="#1f1530" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">509 − 11 − Length</text>
+
+        <!-- Legend strip -->
+        <line x1="40" y1="584" x2="1240" y2="584" stroke="rgba(31,21,48,0.20)" stroke-width="1"/>
+        <text x="40" y="622" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Hình không theo tỉ lệ. Mọi cell dài bằng nhau nên kẻ quan sát không suy ra được độ dài thật của dữ liệu.</text>
+        <rect x="40" y="644" width="36" height="24" fill="rgba(31,21,48,0.07)" stroke="#1f1530" stroke-width="1.6"/>
+        <text x="88" y="664" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Trường tiêu đề</text>
+        <rect x="300" y="644" width="36" height="24" fill="rgba(154,87,0,0.08)" stroke="#9a5700" stroke-width="2.4"/>
+        <text x="348" y="664" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Dữ liệu ứng dụng</text>
+        <rect x="580" y="644" width="36" height="24" fill="rgba(31,21,48,0.03)" stroke="#5e4f77" stroke-width="1.6" stroke-dasharray="6,4"/>
+        <text x="628" y="664" fill="#1f1530" font-size="20" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Đệm cho đủ 509 byte</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
