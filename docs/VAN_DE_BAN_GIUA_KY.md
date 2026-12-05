@@ -175,3 +175,29 @@ Nên làm phần B cùng lúc với phần C, để chữ trong bài khớp vớ
 | E3 | Phiên bản tor đầu tiên có Conflux chưa kiểm chứng; slide chỉ ghi "Proposal 329" | ☐ (tuỳ chọn) |
 | E4 | Số liệu Tor Metrics (9 372 relay, 2 525 bridge, ~3,26 triệu người dùng) lấy ngày 11/11/2026. Bản cuối kỳ có thể cập nhật số mới, ghi rõ ngày | ☐ (tuỳ chọn) |
 | E5 | `.gitignore` hiện bỏ qua `CLAUDE.md`. Nếu muốn các thành viên khác (và phiên Claude trên máy khác) dùng được file này thì cần bỏ dòng đó | ☐ (người dùng quyết định) |
+
+---
+
+## F. Thí nghiệm mới: guard (người dùng quyết định làm, 05/12/2026)
+
+### F1. So sánh có guard và không có guard ☐
+
+- **Câu hỏi:** cơ chế guard của Tor bảo vệ người dùng trước kẻ tấn công kiểm soát một phần băng thông như thế nào?
+- **Kiểm chứng khả thi (05/12/2026, agent chính, đã ghi vào `references/verified-facts.md`):**
+  - Tor vẫn hỗ trợ `UseEntryGuards 0|1` cho client, mặc định là 1.
+  - **tornettools mặc định tắt guard cho mọi client:** ghi `UseEntryGuards 0` vào `conf/tor.client.torrc`. Hệ quả: thí nghiệm (a) và (d2) hiện tại đều chạy **không có guard**, nên phần mô tả (d2) trong báo cáo phải nói rõ điều này.
+- **Thiết kế đề xuất (chờ người dùng duyệt):**
+  - G0 (không guard) = dùng lại các run của thí nghiệm (a) ở `load_scale` 1,0.
+  - G1 (có guard) = cùng cấu hình, sau `generate` sửa `conf/tor.client.torrc` thành `UseEntryGuards 1`. Chạy 2–3 lần với seed khác nhau.
+  - Chỉ số đo:
+    1. tỉ lệ circuit bị lộ (dự kiến hai bên gần bằng nhau, xấp xỉ g × e);
+    2. **tỉ lệ tiến trình client bị lộ ít nhất một lần theo thời gian**: dự kiến G0 tăng dần, còn G1 dừng ở mức thấp. Đây là điểm chính của thí nghiệm.
+  - Việc cần làm:
+    - thêm tuỳ chọn bật guard vào `04_generate.sh`;
+    - tạo `run_experiment_g.sh`;
+    - mở rộng `analyze_d2.py`: đo theo thời gian từ timestamp trong log OnionTrace, vẽ biểu đồ so sánh G0/G1, thêm bài kiểm thử;
+    - cập nhật hướng dẫn, Ch5 của báo cáo và slide 19.
+- **Giới hạn cần ghi trong báo cáo:**
+  - mỗi tiến trình client giả lập 100 người dùng (`--process_scale` 0,01), nên "client" ở đây là tiến trình, không phải từng người;
+  - mô phỏng dài 1 giờ, trong khi guard tồn tại tới 120 ngày;
+  - ở quy mô 0,001 chỉ có ít tiến trình client, nên cần lặp nhiều lần chọn kẻ tấn công.

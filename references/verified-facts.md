@@ -71,3 +71,12 @@ Mỗi dòng là một thông tin được dùng trong báo cáo, kèm nguồn g�
 | Bridge thay cho Guard: "If UseBridges is set, then we replace the {GUARDS} set in [Sec:GUARDS] below with the list of configured bridges." Kết hợp với guard-spec › guard-selection: "Entry guards are the only nodes which a client will connect to directly" và "a three-hop exit circuit" → bridge là chặng vào, đường đi vẫn 3 chặng (01/12/2026) | https://spec.torproject.org/guard-spec/state-instances.html ; https://spec.torproject.org/guard-spec/guard-selection/index.html |
 | Onion service, từng message (01/12/2026): service gửi ESTABLISH_INTRO khi lập introduction point; client "should establish a rendezvous point BEFORE trying to connect"; client gửi ESTABLISH_RENDEZVOUS (cookie 20 byte); client gửi INTRODUCE1 tới intro point; intro point gửi INTRODUCE2 "with exactly the same contents" tới service; service dựng circuit tới RP và gửi RENDEZVOUS1; RP nối hai circuit và gửi RENDEZVOUS2 về client. Client chỉ lấy descriptor từ HSDir khi chưa có bản còn hạn. Thứ tự 1–8 trong Hình 3.6 là cách đánh số để trình bày | https://spec.torproject.org/rend-spec/introduction-protocol.html ; https://spec.torproject.org/rend-spec/rendezvous-protocol.html ; https://spec.torproject.org/rend-spec/protocol-overview.html |
 | Tham chiếu thư mục (Crossref): Chaum CACM 24(2):84–90 (1981); Syverson et al. IEEE S&P 1997 pp. 44–54; Johnson et al. CCS 2013 pp. 337–348; Panchenko et al. WPES 2011 pp. 103–114; Eckersley PETS 2010 LNCS pp. 1–18; RFC 7258 | api.crossref.org |
+
+## Thí nghiệm guard (kiểm chứng 05/12/2026)
+
+| Thông tin | Nguồn |
+|---|---|
+| `UseEntryGuards 0\|1`: đặt 1 thì client chọn vài entry dài hạn và cố gắng giữ chúng; "constantly changing servers increases the odds that an adversary who owns some servers will observe a fraction of your paths". Mặc định: 1 | tor manual, `doc/man/tor.1.txt`, nhánh main (gitlab.torproject.org/tpo/core/tor) |
+| `NumEntryGuards`: 0 nghĩa là lấy từ tham số consensus `guard-n-primary-guards-to-use`, mặc định 1 nếu consensus không có. `NumPrimaryGuards` mặc định 3 | tor manual, như trên |
+| **tornettools tắt guard cho mọi client**: `__generate_torrc_client` ghi `UseEntryGuards 0` vào `conf/tor.client.torrc`. Cả perf client và markov client đều `%include` file này (onion service cũng ghi `UseEntryGuards 0`) | tornettools `tornettools/generate_tor.py`, `generate_tgen.py` (nhánh main) |
+| `--process_scale` mặc định 0,01: mỗi tiến trình tor/TGen client giả lập 1/0,01 = 100 người dùng | tornettools `tornettools/tornettools` (argparse) |
