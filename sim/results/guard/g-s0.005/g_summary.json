@@ -1,0 +1,118 @@
+{
+  "client_pattern": "markovclient",
+  "trials": 30,
+  "seed": 1,
+  "step_s": 60.0,
+  "fractions": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "main_fraction": 0.1,
+  "runs": {
+    "G0": [
+      {
+        "run_dir": "/work/data/runs/a-s0.005-l1.0-r1",
+        "name": "a-s0.005-l1.0-r1",
+        "consensus": "/work/data/runs/a-s0.005-l1.0-r1/shadow.data/hosts/relay32middle/cached-consensus",
+        "valid_after": "2000-01-01 00:55:00",
+        "n_circuits": 42865,
+        "circuits_without_ts": 0,
+        "duration_s": 3357.723345041275,
+        "distinct_first_hops_mean": 14.05,
+        "distinct_first_hops_median": 14.0,
+        "guards_param": "0",
+        "n_clients": 100
+      },
+      {
+        "run_dir": "/work/data/runs/a-s0.005-l1.0-r2",
+        "name": "a-s0.005-l1.0-r2",
+        "consensus": "/work/data/runs/a-s0.005-l1.0-r2/shadow.data/hosts/markovclient71exit/cached-microdesc-consensus",
+        "valid_after": "2000-01-01 00:55:00",
+        "n_circuits": 42737,
+        "circuits_without_ts": 0,
+        "duration_s": 3357.51176905632,
+        "distinct_first_hops_mean": 13.27,
+        "distinct_first_hops_median": 14.0,
+        "guards_param": "0",
+        "n_clients": 100
+      }
+    ],
+    "G1": [
+      {
+        "run_dir": "/work/data/runs/g1-s0.005-l1.0-r1",
+        "name": "g1-s0.005-l1.0-r1",
+        "consensus": "/work/data/runs/g1-s0.005-l1.0-r1/shadow.data/hosts/relay32middle/cached-consensus",
+        "valid_after": "2000-01-01 00:55:00",
+        "n_circuits": 43322,
+        "circuits_without_ts": 0,
+        "duration_s": 3357.7924621105194,
+        "distinct_first_hops_mean": 1,
+        "distinct_first_hops_median": 1.0,
+        "guards_param": "1",
+        "n_clients": 100
+      },
+      {
+        "run_dir": "/work/data/runs/g1-s0.005-l1.0-r2",
+        "name": "g1-s0.005-l1.0-r2",
+        "consensus": "/work/data/runs/g1-s0.005-l1.0-r2/shadow.data/hosts/markovclient71exit/cached-microdesc-consensus",
+        "valid_after": "2000-01-01 00:55:00",
+        "n_circuits": 43285,
+        "circuits_without_ts": 0,
+        "duration_s": 3357.656154036522,
+        "distinct_first_hops_mean": 1,
+        "distinct_first_hops_median": 1.0,
+        "guards_param": "1",
+        "n_clients": 100
+      }
+    ]
+  },
+  "aggregate": {
+    "G0": {
+      "0.05": {
+        "compromised_share_mean": 0.015489752256970567,
+        "compromised_share_sd": 0.010224291220359526,
+        "theory_ge_mean": 0.01449226026547628,
+        "final_hit_share_mean": 0.951,
+        "final_hit_share_sd": 0.11697747139325299
+      },
+      "0.1": {
+        "compromised_share_mean": 0.026880497389724856,
+        "compromised_share_sd": 0.013112245187543966,
+        "theory_ge_mean": 0.026734088924429817,
+        "final_hit_share_mean": 0.9821666666666666,
+        "final_hit_share_sd": 0.05914909821129177
+      },
+      "0.2": {
+        "compromised_share_mean": 0.06876067250854542,
+        "compromised_share_sd": 0.021965348718613907,
+        "theory_ge_mean": 0.06849008868400422,
+        "final_hit_share_mean": 1.0,
+        "final_hit_share_sd": 0.0
+      }
+    },
+    "G1": {
+      "0.05": {
+        "compromised_share_mean": 0.016104588463190374,
+        "compromised_share_sd": 0.012997050020682403,
+        "theory_ge_mean": 0.016255680930466445,
+        "final_hit_share_mean": 0.12783333333333333,
+        "final_hit_share_sd": 0.07904282612344982
+      },
+      "0.1": {
+        "compromised_share_mean": 0.0312574477254055,
+        "compromised_share_sd": 0.01834218917164342,
+        "theory_ge_mean": 0.03144439706832426,
+        "final_hit_share_mean": 0.18166666666666667,
+        "final_hit_share_sd": 0.08561178967334725
+      },
+      "0.2": {
+        "compromised_share_mean": 0.07684041831425506,
+        "compromised_share_sd": 0.02446307850192967,
+        "theory_ge_mean": 0.07266793673976467,
+        "final_hit_share_mean": 0.28400000000000003,
+        "final_hit_share_sd": 0.06928692492889041
+      }
+    }
+  }
+}

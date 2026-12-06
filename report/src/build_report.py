@@ -163,7 +163,7 @@ def table(cap, rows):
         out.append("<w:tr>" + ('<w:trPr><w:tblHeader/></w:trPr>' if hdr else ""))
         for ci in range(ncol):
             txt = r[ci] if ci < len(r) else ""
-            shade = '<w:shd w:val="clear" w:color="auto" w:fill="D9E2F3"/>' if hdr else ""
+            shade = ""  # hàng tiêu đề trong suốt (yêu cầu người dùng 06/12/2026); chỉ in đậm, căn giữa
             cell_paras = "".join(
                 f'<w:p><w:pPr><w:spacing w:before="40" w:after="40" w:line="264" w:lineRule="auto"/>'
                 f'<w:jc w:val="{"center" if hdr else "left"}"/></w:pPr>'

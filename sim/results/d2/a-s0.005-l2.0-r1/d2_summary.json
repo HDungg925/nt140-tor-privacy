@@ -1,0 +1,57 @@
+{
+  "run_dir": "/work/data/runs/a-s0.005-l2.0-r1",
+  "consensus": "/work/data/runs/a-s0.005-l2.0-r1/shadow.data/hosts/relay32middle/cached-consensus",
+  "valid_after": "2000-01-01 00:55:00",
+  "n_relays": 49,
+  "n_guard_candidates": 15,
+  "n_exit_candidates": 14,
+  "n_circuits": 91878,
+  "n_client_hosts": 200,
+  "unknown_relay_circuits": 0,
+  "strategy": "random",
+  "seed": 1,
+  "results": [
+    {
+      "fraction": 0.05,
+      "strategy": "random",
+      "trials": 30,
+      "adv_relays_mean": 3.5,
+      "g_mean": 0.1179,
+      "e_mean": 0.1188,
+      "theory_ge_mean": 0.01373,
+      "first_hop_share_mean": 0.11727,
+      "last_hop_share_mean": 0.11737,
+      "compromised_share_mean": 0.01342,
+      "compromised_share_sd": 0.01102,
+      "clients_hit_share_mean": 0.6703
+    },
+    {
+      "fraction": 0.1,
+      "strategy": "random",
+      "trials": 30,
+      "adv_relays_mean": 4.2,
+      "g_mean": 0.1749,
+      "e_mean": 0.1542,
+      "theory_ge_mean": 0.02664,
+      "first_hop_share_mean": 0.17891,
+      "last_hop_share_mean": 0.15782,
+      "compromised_share_mean": 0.02771,
+      "compromised_share_sd": 0.01328,
+      "clients_hit_share_mean": 0.7957
+    },
+    {
+      "fraction": 0.2,
+      "strategy": "random",
+      "trials": 30,
+      "adv_relays_mean": 7.1,
+      "g_mean": 0.2738,
+      "e_mean": 0.2408,
+      "theory_ge_mean": 0.06628,
+      "first_hop_share_mean": 0.27504,
+      "last_hop_share_mean": 0.24312,
+      "compromised_share_mean": 0.06722,
+      "compromised_share_sd": 0.02429,
+      "clients_hit_share_mean": 0.9473
+    }
+  ]
+}

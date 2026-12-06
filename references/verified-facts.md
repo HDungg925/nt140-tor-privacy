@@ -80,3 +80,33 @@ Mỗi dòng là một thông tin được dùng trong báo cáo, kèm nguồn g�
 | `NumEntryGuards`: 0 nghĩa là lấy từ tham số consensus `guard-n-primary-guards-to-use`, mặc định 1 nếu consensus không có. `NumPrimaryGuards` mặc định 3 | tor manual, như trên |
 | **tornettools tắt guard cho mọi client**: `__generate_torrc_client` ghi `UseEntryGuards 0` vào `conf/tor.client.torrc`. Cả perf client và markov client đều `%include` file này (onion service cũng ghi `UseEntryGuards 0`) | tornettools `tornettools/generate_tor.py`, `generate_tgen.py` (nhánh main) |
 | `--process_scale` mặc định 0,01: mỗi tiến trình tor/TGen client giả lập 1/0,01 = 100 người dùng | tornettools `tornettools/tornettools` (argparse) |
+
+## Mô phỏng: kiểm chứng khi chạy thật (05/12/2026)
+
+| Thông tin | Nguồn |
+|---|---|
+| Ví dụ Tor của Shadow v3.3.0: "clients have completed a total of **20** streams"; mỗi tgen client (`client`, `torclient`) có `count` = 10. Chạy thật trên Kali 05/12/2026: 20/20 stream-success, 0 stream-error, fileserver 20. Con số 50 ghi trước đây là của bản tài liệu cũ | `docs/getting_started_tor.md` và `examples/docs/tor/conf/tgen.*.graphml.xml` trong mã nguồn Shadow commit 5a05740ba (v3.3.0) |
+| Image dựng ngày 05/12/2026: Shadow 3.3.0 (v3.3.0-0-g5a05740ba), tor 0.4.9.17, Ubuntu 24.04 | `00_check_env.sh`, `sim/docker/build-latest.log` |
+| tornettools `__generate_torrc_client` ghi `ClientOnly 1`, `ORPort 0`, `DirPort 0`, `SocksPort`, `UseEntryGuards 0` vào `conf/tor.client.torrc` (thư mục `conf` của run, tham chiếu bằng `../../../conf/...` từ thư mục host) | tornettools `generate_tor.py`, `generate_defaults.py`, commit e0b0b12 (22/10/2026) |
+| Perf client có `MaxCircuitDirtiness 10 seconds` (`tor.client.perf.torrc`); markov client có `MaxClientCircuitsPending 1024` | tornettools `generate_tor.py`, commit e0b0b12 |
+| Dòng log OnionTrace: cột thứ 3 là unix timestamp (`unix_ts = float(parts[2])`) | oniontrace `tools/oniontracetools/analysis.py` (nhánh main, 05/12/2026) |
+| Docker Engine 29.0+: containerd image store là mặc định khi cài mới; "containerd uses a separate storage path from the Docker data directory" | https://docs.docker.com/engine/storage/containerd/ (05/12/2026) |
+| tornettools: mô phỏng dài 3600 giây (`SIMULATION_LENGTH_SECONDS`, "stop after 1 hour of simulated time"), 300 giây đầu là giai đoạn khởi động (`BOOTSTRAP_LENGTH_SECONDS`, tắt giới hạn băng thông và mất gói) | tornettools `generate_defaults.py`, `generate.py`, commit e0b0b12 |
+| Gói `onionperf-2026-10.tar.xz` trên CollecTor (tải 05/12/2026, file tar kiểm tra `xz -t` đạt) chỉ chứa dữ liệu ngày 28–31/10 (17 file); 2 file bị cụt ngay trong gói: `2026-10-30.op-hk9a-cc…`, `2026-10-31.op-nl9a-conflux…`. `03_stage.sh` chuyển file hỏng sang `onionperf-2026-10.bad/` | kiểm tra trực tiếp trên dữ liệu tải về |
+| Mạng tornettools từ dữ liệu 2026-10: `--network_scale 0.001` → 9 relay (cờ trong consensus mô phỏng: 3 Guard không Exit, 3 Exit) + 3 authority, 100 markovclient, 100 perfclient, 10 server; chạy 41 phút thật, RAM cả máy cao nhất 11,1 GB, 1,4 GB đĩa. `0.005` → 46 relay (15 guard, 8 exit, 6 exitguard, 17 middle), vẫn 100 markovclient, 100 perfclient | `shadow.config.yaml`, `nt140_params.txt` của run `test-s0.001`, `a-s0.005-l1.0-r1` (05/12/2026) |
+| `tornettools parse` chỉ đọc log oniontrace và log tgen của `perfclient*` | tornettools `parse_oniontrace.py`, `parse_tgen.py` (regex tên file) |
+| `tornettools parse` ghi `tornet.plot.data/`: `time_to_last_byte_recv.exit.json` theo cỡ tải (51200, 1048576, 5242880 byte; giây), `perfclient_circuit_build_time.exit.json` (giây), `perfclient_goodput_5MiB.exit.json` (MiB thứ 5 của lượt tải 5 MiB; nhãn biểu đồ "Mbit/s"), `error_rate.exit.json` (mỗi client một cặp [tỉ lệ lỗi %, độ phân giải]) | tornettools `parse_tgen.py` (`__get_client_goodput`, `__get_error_rate`), `plot.py` (xlabel) trong image 05/12/2026 |
+| Kết quả chính thức 0,005 (06/12/2026): run 84–140 phút thật, RAM cả máy cao nhất 14,4–22,4 GB; G1 dùng đúng 1 chặng đầu/client, G0 13–14; f = 10%: client bị lộ cuối phiên G0 98,2%, G1 18,2%; số liệu đầy đủ trong `sim/results/` | `sim/results/params`, `sim/results/guard/g-s0.005/g_summary.json` |
+| Máy khởi động lại 06/12/2026 19:32 sau khi driver đồ hoạ treo; các file ghi khoảng 11:15 (giờ máy) thành 0 byte, gồm 358/706 log thô của `a-s0.005-l2.0-r2` và `tornet.plot.data` của các run r2. Run l2.0-r2 được chạy lại cùng seed 2; l1.0-r2, l1.5-r2 được parse lại từ log thô còn nguyên | kiểm tra trực tiếp (`find -size 0`, `uptime -s`) |
+| `--seed` của tornettools khởi tạo PRNG chuẩn và numpy cho `generate`: lấy mẫu relay theo tần suất chạy (`__sample_relays`), chọn nút mạng cho host (`random.choice`), seed cho TGen; không đổi seed của Shadow (simulate mặc định `--seed=666`) | `bin/tornettools` dòng 151–155, 601–607; `generate_tor.py` `__sample_relays`; `generate.py` dòng 248 (image 06/12/2026) |
+| Kết quả chính thức 0,005 (6 run a, 06/12/2026): (a) goodput 5 MiB 37,1/33,8/32,4 Mbit/s ở tải 1,0/1,5/2,0, lỗi 0%, dựng circuit ~0,58 s; (d2) mô phỏng 1,52/2,84/7,13% vs g×e 1,58/2,84/7,14% (f = 5/10/20%); thời gian chạy 84–142 phút | `sim/results/a/a_results.csv`, `sim/results/d2/d2_all.csv`, `runs/*/nt140_params.txt` |
+
+## Demo (kiểm chứng 05/12/2026, trang chính thức của Tor Project)
+
+| Thông tin | Nguồn |
+|---|---|
+| Cài Tor Browser trên Linux: tải file `.tar.xz`, (khuyến nghị) kiểm tra chữ ký, `tar -xf`, chạy `./start-tor-browser.desktop`, tuỳ chọn `--register-app`. tb-manual.torproject.org/installation/ chuyển hướng 301 tới một trang 404 | https://support.torproject.org/tor-browser/getting-started/installing/ |
+| Khoá ký Tor Browser: fingerprint `EF6E286DDA85EA2A4BA7DE684E2C6E8793298290`; lệnh `gpg --auto-key-locate nodefault,wkd --locate-keys torbrowser@torproject.org`, `gpgv --keyring ./tor.keyring <file>.asc <file>` | https://support.torproject.org/tbb/how-to-verify-signature/ |
+| "You can see a diagram of the circuit that Tor Browser is using for the current tab in the site information menu"; Guard là nút đầu tiên; Guard chỉ đổi sau 2–3 tháng. Trang không nói sơ đồ có hiện IP hay không | https://support.torproject.org/tor-browser/features/managing-identities/ |
+| Kho gói tor: chỉ cho bản Debian/Ubuntu đang được hỗ trợ, `Suites:` là codename của hệ điều hành; trang không nhắc tới bản phái sinh (Kali). Gói `tor` của Kali ngày 05/12/2026: 0.4.9.16 | https://support.torproject.org/apt/tor-deb-repo/ ; `apt-cache policy tor` |
+| Onion service: `HiddenServiceDir /var/lib/tor/my-website/`, `HiddenServicePort 80 127.0.0.1:80`; `sudo systemctl restart tor`; tor tự tạo `HiddenServiceDir`; địa chỉ nằm trong file `hostname`; các file khác là khoá, phải giữ kín; vị trí torrc tuỳ hệ điều hành | https://community.torproject.org/onion-services/setup/ |

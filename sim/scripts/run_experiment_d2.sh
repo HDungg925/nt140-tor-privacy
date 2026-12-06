@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Thí nghiệm (d2): chạy analyze_d2.py trên các run của thí nghiệm (a).
-#   bash run_experiment_d2.sh                 # mọi run tên a-*
+#   bash run_experiment_d2.sh                 # mọi run tên a-* đã chạy xong
 #   bash run_experiment_d2.sh a-s0.001-l1.0-r1
 # Kết quả: $DATA/runs/<run>/d2/{d2_results.csv,d2_summary.json,d2_plot.png}
 #          và bảng gộp $DATA/plots/d2_all.csv
@@ -8,7 +8,9 @@ source "$(dirname "$0")/common.sh"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 if [ $# -ge 1 ]; then names=("$@"); else
-    mapfile -t names < <(cd "$RUNS" && ls -d a-* 2>/dev/null)
+    mapfile -t all < <(cd "$RUNS" && ls -d a-* 2>/dev/null)
+    names=()
+    for n in "${all[@]}"; do run_done "$n" && names+=("$n"); done   # bỏ run chưa xong
 fi
 [ ${#names[@]} -ge 1 ] || die "Không có run nào trong $RUNS"
 
@@ -22,4 +24,4 @@ for NAME in "${names[@]}"; do
     tail -n +2 "$csv" | sed "s/^/$NAME,/" >> "$ALL"
 done
 log "Bảng gộp: $ALL"
-column -s, -t "$ALL" | cut -c1-200
+if command -v column >/dev/null; then column -s, -t "$ALL" | cut -c1-200; else cat "$ALL"; fi

@@ -18,6 +18,11 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "png")
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+# Trên Linux (Kali) không có Edge: dùng Chrome/Chromium headless, hoặc đặt biến BROWSER
+if not os.path.exists(EDGE):
+    import shutil
+    EDGE = os.environ.get("BROWSER") or next(
+        (p for p in (shutil.which(b) for b in ("google-chrome", "chromium", "chromium-browser", "microsoft-edge")) if p), EDGE)
 FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600'
          '&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">')
 
@@ -37,7 +42,7 @@ def export(name, tmpdir):
     subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars",
                     "--force-device-scale-factor=2", "--window-size=1280,720",
                     "--virtual-time-budget=8000", "--screenshot=" + out,
-                    "file:///" + tmp.replace("\\", "/")], capture_output=True)
+                    "file:///" + tmp.replace("\\", "/").lstrip("/")], capture_output=True)
     with open(out, "rb") as f:
         w, h = struct.unpack(">II", f.read(24)[16:24])
     status = "OK" if (w, h) == (2560, 1440) else "SAI KÍCH THƯỚC"

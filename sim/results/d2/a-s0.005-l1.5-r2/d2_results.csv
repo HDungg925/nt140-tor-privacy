@@ -1,0 +1,4 @@
+fraction,strategy,trials,adv_relays_mean,g_mean,e_mean,theory_ge_mean,first_hop_share_mean,last_hop_share_mean,compromised_share_mean,compromised_share_sd,clients_hit_share_mean
+0.05,random,30,3.6,0.1473,0.1347,0.01967,0.14937,0.13157,0.01936,0.01266,0.7142
+0.1,random,30,4.5,0.1777,0.1624,0.02995,0.18106,0.16406,0.03108,0.01947,0.7932
+0.2,random,30,6.5,0.2687,0.2613,0.07055,0.28009,0.25824,0.07234,0.02198,0.9512

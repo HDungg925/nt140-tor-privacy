@@ -362,23 +362,62 @@ async function icon(name, color, px = 256) {
   s.addNotes("Shadow chỉ hỗ trợ chính thức Ubuntu 22.04/24.04, Debian 12/13, Fedora 42 nên chạy trong Docker Ubuntu 24.04 với --shm-size lớn và seccomp=unconfined. Máy chính 24 GB RAM. README tornettools: mạng 1% chạy 60 phút có thể cần tới 30 GiB RAM, nên chọn quy mô 0,1–0,5%.");
 
   // ================================================================== 19. Experiments
-  s = add("CONTENT", "Hai thí nghiệm mô phỏng");
-  const exps = [["FaChartLine", "(a) Ảnh hưởng của tải", ["network_scale: 0,001 – 0,005", "load_scale: 1,0 · 1,5 · 2,0", "Đo: TTFB, TTLB, thông lượng, tỉ lệ lỗi"]],
-                ["FaUserShield", "(d2) Kẻ tấn công nắm f băng thông", ["f = 5%, 10%, 20% ở vị trí Guard và Exit", "Đếm circuit có cả Guard và Exit bị nắm", "So với lý thuyết g × e"]]];
-  for (let i = 0; i < 2; i++) {
-    const x = 0.7 + i * 6.1;
-    card(s, x, 1.55, 5.8, 3.0);
-    await iconCircle(s, x + 0.3, 1.8, 0.8, exps[i][0], i ? C.accent4 : C.accent3);
-    text(s, exps[i][1], { x: x + 1.3, y: 1.9, w: 4.3, h: 0.6, fontSize: 20, bold: true, color: C.text2, valign: "middle" });
-    text(s, bullets(exps[i][2]), { x: x + 0.4, y: 2.8, w: 5.1, h: 1.6, fontSize: 16 });
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 4.8, w: 5.8, h: 1.9, fill: { color: "FFFFFF" }, line: { color: C.accent5, width: 1.5, dashType: "dash" }, rectRadius: 0.12, objectName: `result-slot-${i}` });
-    text(s, "Biểu đồ kết quả sẽ chèn vào đây sau khi chạy mô phỏng", { x: x + 0.3, y: 4.9, w: 5.2, h: 1.7, fontSize: 15, italic: true, align: "center", valign: "middle", color: C.accent5 });
+  s = add("CONTENT", "Ba thí nghiệm mô phỏng");
+  const exps = [["FaChartLine", "(a) Ảnh hưởng của tải", ["network_scale: 0,001 – 0,005", "load_scale: 1,0 · 1,5 · 2,0", "Đo: TTFB, TTLB, thông lượng, lỗi"]],
+                ["FaUserShield", "(d2) Kẻ tấn công nắm f", ["f = 5%, 10%, 20% ở Guard và Exit", "Circuit có cả Guard và Exit bị nắm", "So với lý thuyết g × e"]],
+                ["FaShieldAlt", "(g) Có và không có guard", ["G0: UseEntryGuards 0 (mặc định)", "G1: UseEntryGuards 1, cùng seed", "Client bị lộ ≥ 1 lần theo thời gian"]]];
+  for (let i = 0; i < 3; i++) {
+    const x = 0.7 + i * 4.05;
+    card(s, x, 1.6, 3.75, 4.5);
+    await iconCircle(s, x + 0.3, 1.85, 0.8, exps[i][0], [C.accent3, C.accent4, C.accent1][i]);
+    text(s, exps[i][1], { x: x + 0.3, y: 2.85, w: 3.2, h: 0.6, fontSize: 19, bold: true, color: C.text2, valign: "middle" });
+    text(s, bullets(exps[i][2]), { x: x + 0.3, y: 3.6, w: 3.2, h: 2.4, fontSize: 15 });
   }
-  s.addNotes("Thí nghiệm (d2) dùng lại dữ liệu của (a): đọc sự kiện CIRC từ OnionTrace, chọn ngẫu nhiên relay tới khi đủ f băng thông, lặp 30 lần. Script đã kiểm thử trên dữ liệu giả lập. CẬP NHẬT biểu đồ trước buổi bảo vệ.");
+  text(s, "tornettools mặc định tắt guard của client, nên (a) và (d2) là trường hợp không guard",
+       { x: 0.7, y: 6.3, w: 11.9, h: 0.4, italic: true, fontSize: 14, color: C.accent5 });
+  s.addNotes("(d2) dùng lại dữ liệu của (a): đọc sự kiện CIRC từ OnionTrace, chọn ngẫu nhiên relay tới khi đủ f băng thông, lặp 30 lần. tornettools ghi UseEntryGuards 0 vào conf/tor.client.torrc cho mọi client, nên (a) và (d2) mô phỏng client không có guard. (g) bật lại guard (UseEntryGuards 1) ở run mới cùng seed để so sánh. Theo tor manual, guard được bật mặc định vì đổi relay liên tục làm tăng khả năng kẻ tấn công quan sát được một phần đường đi.");
 
-  // ================================================================== 20. Demo
+  // Khung chờ biểu đồ kết quả: thay bằng fig(...) khi đã có hình trong sim/results/
+  const slot = (x, y, w, h, label, name) => {
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: "FFFFFF" }, line: { color: C.accent5, width: 1.5, dashType: "dash" }, rectRadius: 0.12, objectName: name });
+    text(s, label, { x: x + 0.3, y: y + 0.1, w: w - 0.6, h: h - 0.2, fontSize: 15, italic: true, align: "center", valign: "middle", color: C.accent5 });
+  };
+
+  // ================================================================== 20. Results (a), (d2)
+  s = add("CONTENT", "Kết quả (a) và (d2)");
+  fig(s, "results/a_perf.png", 0.5, 1.5, 7.6, 3.04, "Thời gian tải 1 MiB, 5 MiB và dựng circuit theo mức tải");  // người dùng duyệt 06/12/2026
+  text(s, bullets(["Tải ×1,5 và ×2: lỗi 0%, dựng circuit ~0,58 s", "Goodput lượt tải 5 MiB: 37,1 → 32,4 Mbit/s (−13%)", "Hai seed chênh nhau nhiều hơn các mức tải (tải 1 MiB)"]),
+       { x: 0.6, y: 4.65, w: 7.4, h: 1.5, fontSize: 15 });
+  card(s, 8.4, 1.55, 4.3, 4.6);
+  text(s, "(d2) Circuit bị lộ: mô phỏng so với g × e", { x: 8.65, y: 1.7, w: 3.8, h: 0.8, fontSize: 16, bold: true, color: C.text2 });
+  const dh = (t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: H.dk2 }, fontSize: 15, align: "center" } });
+  const drows = [[dh("f"), dh("Mô phỏng"), dh("g × e")], ["5%", "1,52%", "1,58%"], ["10%", "2,84%", "2,84%"], ["20%", "7,13%", "7,14%"]];
+  s.addTable(drows.map((r, i) => r.map(c => typeof c === "string"
+      ? { text: c, options: { fontSize: 15, color: H.dk1, align: "center", fill: { color: i % 2 ? "FFFFFF" : H.lt2 } } } : c)),
+    { x: 8.65, y: 2.6, w: 3.8, colW: [0.9, 1.45, 1.45], rowH: 0.5, border: { type: "solid", pt: 0.75, color: "D9CCEA" }, valign: "middle", margin: 0.05, objectName: "d2-table" });
+  text(s, "Trung bình 6 run × 30 lần chọn; khớp ở cả 3 mức tải (lệch ≤ 0,12 điểm %)", { x: 8.65, y: 4.8, w: 3.8, h: 1.1, fontSize: 13, color: C.text1 });
+  text(s, "Tải tăng làm chậm nhẹ lượt tải lớn; rủi ro bị lộ chỉ phụ thuộc băng thông kẻ tấn công nắm",
+       { x: 0.7, y: 6.3, w: 11.9, h: 0.4, italic: true, fontSize: 14, color: C.accent5 });
+  s.addNotes("Mạng 0,5%, 2 lần lặp mỗi mức tải. (a): số liệu từ perfclient, mỗi chỉ số là trung vị trong run rồi lấy trung bình 2 lần lặp. Tải 1,0/1,5/2,0: lỗi 0%; dựng circuit 0,58 s; goodput lượt tải 5 MiB 37,1/33,8/32,4 Mbit/s, giảm ở cả hai seed; tải 5 MiB 3,01/3,20/3,17 s. Thời gian tải 1 MiB: seed 2 chậm hơn seed 1 khoảng 0,35 s ở mọi mức tải, nên cấu trúc mạng (do seed quyết định) ảnh hưởng nhiều hơn tải. Chi phí mô phỏng tăng: 88 → 141 phút, RAM 15,1 → 22,3 GB. (d2): chọn ngẫu nhiên relay tới khi đủ f băng thông ở Guard và Exit, 30 lần; tỉ lệ circuit có cả Guard và Exit của kẻ tấn công khớp g × e (g, e là băng thông thực tế, lớn hơn f vì mạng nhỏ). f tăng 4 lần thì rủi ro tăng gần 5 lần. Mức tải không ảnh hưởng vì tor chọn relay theo trọng số băng thông trong consensus.");
+
+  // ================================================================== 21. Results (g)
+  s = add("CONTENT", "Kết quả (g): có guard và không guard");
+  fig(s, "results/g_time.png", 0.5, 1.5, 8.0, 4.6, "Tỉ lệ client bị lộ ít nhất một lần theo thời gian, f = 10%");
+  card(s, 8.8, 1.55, 3.9, 4.5);
+  text(s, "Client bị lộ sau ~1 giờ (f = 10%)", { x: 9.05, y: 1.75, w: 3.4, h: 0.8, fontSize: 16, bold: true, color: C.text2 });
+  text(s, "98%", { x: 9.05, y: 2.55, w: 1.7, h: 0.8, fontSize: 40, bold: true, color: C.accent4 });
+  text(s, "không guard", { x: 10.75, y: 2.7, w: 1.8, h: 0.5, fontSize: 15, color: C.text1 });
+  text(s, "18%", { x: 9.05, y: 3.4, w: 1.7, h: 0.8, fontSize: 40, bold: true, color: C.accent3 });
+  text(s, "có guard", { x: 10.75, y: 3.55, w: 1.8, h: 0.5, fontSize: 15, color: C.text1 });
+  text(s, bullets(["Circuit bị lộ: cả hai ≈ g × e (2,7% và 3,1%)", "Mỗi client G1 chỉ dùng 1 Guard"]),
+       { x: 9.05, y: 4.4, w: 3.45, h: 1.5, fontSize: 14 });
+  text(s, "Guard không giảm số circuit bị lộ, nhưng giữ phần lớn client an toàn suốt phiên",
+       { x: 0.7, y: 6.3, w: 11.9, h: 0.4, italic: true, fontSize: 14, color: C.accent5 });
+  s.addNotes("Mạng 0,5%, tải 1,0, 2 lần lặp × 30 lần chọn kẻ tấn công, mốc 0 là circuit đầu tiên. Không guard (G0): 44% client bị lộ sau 5 phút, 75% sau 10 phút, 98% cuối phiên. Có guard (G1): lên 18% trong 5 phút đầu rồi đứng yên; con số này gần bằng g thực tế ở vị trí Guard (18,3%), vì client chỉ bị lộ khi guard của nó thuộc kẻ tấn công. Tỉ lệ circuit bị lộ của cả hai nhóm bám sát g × e của chính nhóm đó (G0 2,69% so với 2,67%; G1 3,13% so với 3,14%). Giới hạn: mỗi tiến trình client đại diện 100 người dùng; mô phỏng 1 giờ trong khi guard dùng tới 120 ngày; mạng nhỏ nên g thực tế lớn hơn mức f mục tiêu.");
+
+  // ================================================================== 22. Demo
   s = add("CONTENT", "Demo", "Demo và kết luận");
-  const demo = [["FaTerminal", "Shadow: mạng Tor nhỏ", "1 authority, 2 exit, 4 relay, client; 30 phút mô phỏng, 50 stream thành công"],
+  const demo = [["FaTerminal", "Shadow: mạng Tor nhỏ", "1 authority, 2 exit, 4 relay, client; 30 phút mô phỏng, 20 stream thành công"],
                 ["FaWifi", "Tor Browser + Wireshark", "Chỉ thấy kết nối TLS tới Guard, không thấy tên miền đích"],
                 ["FaLock", "Onion service tự dựng", "Tạo địa chỉ .onion v3 và truy cập qua Tor Browser"]];
   for (let i = 0; i < 3; i++) {
@@ -392,9 +431,9 @@ async function icon(name, color, px = 256) {
   text(s, "Có video quay sẵn dự phòng nếu demo trực tiếp gặp sự cố", { x: 0.7, y: 6.2, w: 11.9, h: 0.4, italic: true, fontSize: 14, color: C.accent5 });
   s.addNotes("Thứ tự demo: chạy 01_example.sh (vài phút), mở Tor Browser + Wireshark, rồi onion service.");
 
-  // ================================================================== 21. Conclusion
+  // ================================================================== 23. Conclusion
   s = add("CLOSING_DARK", "Kết luận");
-  const concl = [["Đã làm", ["Phân tích quyền riêng tư, ẩn danh và giới hạn", "Phân tích kiến trúc, giao thức Tor (đối chiếu đặc tả)", "Dựng môi trường mô phỏng Shadow + tornettools", "Thí nghiệm hiệu năng (a) và tương quan (d2)"]],
+  const concl = [["Đã làm", ["Phân tích quyền riêng tư, ẩn danh và giới hạn", "Phân tích kiến trúc, giao thức Tor (đối chiếu đặc tả)", "Dựng môi trường mô phỏng Shadow + tornettools", "Thí nghiệm hiệu năng (a), tương quan (d2), guard (g)"]],
                  ["Hướng phát triển", ["Thêm relay độc hại mới vào mạng (d1)", "So sánh với công cụ chọn đường TorPS", "Đo ảnh hưởng của congestion control, Conflux"]]];
   for (let i = 0; i < 2; i++) {
     const x = 0.7 + i * 6.1;
@@ -404,7 +443,7 @@ async function icon(name, color, px = 256) {
   }
   s.addNotes("Nhấn mạnh: Tor mạnh khi kẻ tấn công không nắm cả hai đầu; thí nghiệm (d2) lượng hoá rủi ro này.");
 
-  // ================================================================== 22. Thanks
+  // ================================================================== 24. Thanks
   s = add("TITLE_DARK", null);
   s.addText("Cảm ơn thầy và các bạn đã lắng nghe", { placeholder: "title" });
   s.addText("Hỏi & đáp", { placeholder: "body" });

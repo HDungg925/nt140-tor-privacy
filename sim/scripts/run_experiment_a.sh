@@ -13,14 +13,9 @@ for L in $LOADS; do
   for R in $(seq 1 "$REPS"); do
     NAME="a-s${SCALE}-l${L}-r${R}"
     names+=("$NAME")
-    if [ -f "$RUNS/$NAME/nt140_params.txt" ] && grep -q wall_seconds "$RUNS/$NAME/nt140_params.txt"; then
-        log "Bỏ qua $NAME (đã chạy xong)"; continue
-    fi
-    rm -rf "$RUNS/$NAME"
-    SEED=$R "$HERE/04_generate.sh" "$SCALE" "$L" "$NAME"
-    SEED=$R "$HERE/05_simulate.sh" "$NAME"
+    run_one "$NAME" "$SCALE" "$L" "$R" 0
   done
 done
 
-"$HERE/06_parse_plot.sh" "expA-s${SCALE}" "${names[@]}"
+bash "$HERE/06_parse_plot.sh" "expA-s${SCALE}" "${names[@]}"
 log "Hoàn tất thí nghiệm (a). Biểu đồ trong $DATA/plots/"

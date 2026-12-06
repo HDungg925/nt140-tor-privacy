@@ -1,0 +1,4 @@
+group,run,fraction,trials,n_clients,n_circuits,distinct_first_hops_mean,g_mean,e_mean,theory_ge_mean,compromised_share_mean,compromised_share_sd,final_hit_share_mean
+G0,test-s0.001,0.05,10,100,8486,2.99,0.3835,0.3715,0.15536,0.16171,0.17731,0.906
+G0,test-s0.001,0.1,10,100,8486,2.99,0.535,0.267,0.13893,0.13723,0.1379,0.987
+G0,test-s0.001,0.2,10,100,8486,2.99,0.4752,0.5964,0.24247,0.24615,0.18562,1.0

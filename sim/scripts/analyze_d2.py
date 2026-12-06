@@ -72,9 +72,19 @@ def find_consensus(hosts_dir):
 
 
 # ------------------------------------------------------------------ circuits
-def parse_circuits(hosts_dir, client_pattern):
+def parse_line_ts(line):
+    """Thời điểm (unix, giây) của một dòng log OnionTrace: cột thứ 3, như
+    oniontracetools/analysis.py (unix_ts = float(parts[2])). Trả về None nếu không đọc được."""
+    parts = line.split(None, 3)
+    try:
+        return float(parts[2])
+    except (IndexError, ValueError):
+        return None
+
+
+def parse_circuit_events(hosts_dir, client_pattern):
     """Đọc circuit BUILT, PURPOSE=GENERAL, >=3 chặng từ log OnionTrace của các host client.
-    Trả về danh sách (host, guard_fp, exit_fp)."""
+    Trả về (danh sách (host, guard_fp, exit_fp, ts), tập host client có circuit)."""
     pat = re.compile(client_pattern)
     circuits, hosts_seen = [], set()
     for host_dir in sorted(glob.glob(os.path.join(hosts_dir, "*"))):
@@ -82,7 +92,7 @@ def parse_circuits(hosts_dir, client_pattern):
         if not pat.search(host):
             continue
         seen_ids = set()
-        for logf in glob.glob(os.path.join(host_dir, "*oniontrace*.stdout")):
+        for logf in sorted(glob.glob(os.path.join(host_dir, "*oniontrace*.stdout"))):
             with open(logf, encoding="utf-8", errors="replace") as f:
                 for line in f:
                     m = CIRC_RE.search(line)
@@ -99,8 +109,15 @@ def parse_circuits(hosts_dir, client_pattern):
                         continue
                     seen_ids.add(circ_id)
                     hosts_seen.add(host)
-                    circuits.append((host, hops[0].group(1).upper(), hops[-1].group(1).upper()))
+                    circuits.append((host, hops[0].group(1).upper(), hops[-1].group(1).upper(),
+                                     parse_line_ts(line)))
     return circuits, hosts_seen
+
+
+def parse_circuits(hosts_dir, client_pattern):
+    """Như parse_circuit_events nhưng bỏ thời điểm: trả về danh sách (host, guard_fp, exit_fp)."""
+    events, hosts_seen = parse_circuit_events(hosts_dir, client_pattern)
+    return [(h, g, x) for h, g, x, _ in events], hosts_seen
 
 
 # ------------------------------------------------------------------ adversary
@@ -224,7 +241,7 @@ def main():
         ax.bar([x - width / 2 for x in xs], [r["theory_ge_mean"] * 100 for r in rows], width, label="Lý thuyết g × e")
         ax.bar([x + width / 2 for x in xs], [r["compromised_share_mean"] * 100 for r in rows], width,
                yerr=[r["compromised_share_sd"] * 100 for r in rows], capsize=4, label="Mô phỏng (Shadow)")
-        ax.set_xlabel("Tỉ lệ băng thông kẻ tấn công kiểm soát ở mỗi vị trí (%)", fontsize=13)
+        ax.set_xlabel("Tỉ lệ băng thông mục tiêu mà kẻ tấn công muốn kiểm soát ở mỗi vị trí (%)", fontsize=13)
         ax.set_ylabel("Circuit có cả Guard và Exit bị kiểm soát (%)", fontsize=13)
         ax.set_xticks(xs)
         ax.legend(fontsize=12)

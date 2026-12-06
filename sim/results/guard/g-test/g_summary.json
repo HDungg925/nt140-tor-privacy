@@ -1,0 +1,55 @@
+{
+  "client_pattern": "markovclient",
+  "trials": 10,
+  "seed": 1,
+  "step_s": 60.0,
+  "fractions": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "main_fraction": 0.1,
+  "runs": {
+    "G0": [
+      {
+        "run_dir": "/work/data/runs/test-s0.001",
+        "name": "test-s0.001",
+        "consensus": "/work/data/runs/test-s0.001/shadow.data/hosts/markovclient71exit/cached-microdesc-consensus",
+        "valid_after": "2000-01-01 00:55:00",
+        "n_circuits": 8486,
+        "circuits_without_ts": 0,
+        "duration_s": 3357.079973936081,
+        "distinct_first_hops_mean": 2.99,
+        "distinct_first_hops_median": 3.0,
+        "guards_param": "0",
+        "n_clients": 100
+      }
+    ],
+    "G1": []
+  },
+  "aggregate": {
+    "G0": {
+      "0.05": {
+        "compromised_share_mean": 0.16171341032288475,
+        "compromised_share_sd": 0.17730908391728517,
+        "theory_ge_mean": 0.1553589295581142,
+        "final_hit_share_mean": 0.906,
+        "final_hit_share_sd": 0.17328204369370379
+      },
+      "0.1": {
+        "compromised_share_mean": 0.13722601932594863,
+        "compromised_share_sd": 0.13789770347584293,
+        "theory_ge_mean": 0.138930454131386,
+        "final_hit_share_mean": 0.987,
+        "final_hit_share_sd": 0.02359378449224851
+      },
+      "0.2": {
+        "compromised_share_mean": 0.24614659439076125,
+        "compromised_share_sd": 0.18562202577945883,
+        "theory_ge_mean": 0.24246673536131894,
+        "final_hit_share_mean": 1.0,
+        "final_hit_share_sd": 0.0
+      }
+    }
+  }
+}

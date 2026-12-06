@@ -1,7 +1,7 @@
 # PROJECT-REQUIREMENTS — Yêu cầu đồ án
 
 Đồ án môn An toàn mạng · NT140.R11.ANTT · Nhóm 6 · GVHD: Lê Đức Thịnh
-Cập nhật: 03/12/2026
+Cập nhật: 05/12/2026
 
 File này trả lời câu hỏi **đồ án phải giao những gì và thế nào là xong**. Nội dung ít thay đổi.
 - Việc còn tồn đọng và trạng thái từng việc: [VAN_DE_BAN_GIUA_KY.md](VAN_DE_BAN_GIUA_KY.md).
@@ -19,9 +19,11 @@ File này trả lời câu hỏi **đồ án phải giao những gì và thế n
 
 | Thành viên | MSSV | Phụ trách |
 |---|---|---|
-| Phan Hoàng Dũng | 24520348 | Lý thuyết, kiến trúc và giao thức, hình vẽ, slide; chạy thí nghiệm chính thức (máy 24 GB) |
-| Huỳnh Đăng Khoa | 24520815 | Cài môi trường mô phỏng, chạy thử (máy 16 GB) |
-| Nguyễn Đức Hiệp | 24520482 | Review nội dung, hỗ trợ mô phỏng |
+| Phan Hoàng Dũng | 24520348 | Lý thuyết, kiến trúc và giao thức, hình vẽ, slide; dựng môi trường và chạy toàn bộ mô phỏng (máy 24 GB) |
+| Huỳnh Đăng Khoa | 24520815 | Demo phần 2–3 (Tor Browser + Wireshark, onion service), video dự phòng |
+| Nguyễn Đức Hiệp | 24520482 | Review nội dung, phân tích kết quả, bộ câu hỏi vấn đáp |
+
+Phân công trên là phân công ghi trong báo cáo (chốt 05/12/2026); thực tế Dũng làm toàn bộ.
 
 ## 2. Yêu cầu của giảng viên
 
@@ -45,7 +47,7 @@ Tài liệu tham khảo GV gợi ý: torproject.org, github.com/shadow/tornettoo
 | R2 | Ch1 mục 1.4 ("Ẩn danh trên mạng có khả thi?"); Ch2 mục 2.1, 2.3 (mô hình kẻ tấn công, các tấn công) | Phần 01 | Tor Browser + Wireshark |
 | R3 | Ch3 mục 3.1–3.3 (thành phần, circuit, mã hoá nhiều lớp, chọn đường) | Phần 02 | — |
 | R4 | Ch2 mục 2.2 (mật mã); Ch3 mục 3.4 (link protocol, cell, ntor, stream, thư mục, onion service v3) | Phần 03 | Onion service tự dựng |
-| R5 | Ch4 (môi trường, cài đặt); Ch5 (thí nghiệm (a) và (d2), kết quả) | Phần 04 | Mạng Tor nhỏ chạy trên Shadow |
+| R5 | Ch4 (môi trường, cài đặt); Ch5 (thí nghiệm (a), (d2), (g), kết quả, giới hạn) | Phần 04 | Mạng Tor nhỏ chạy trên Shadow |
 
 Slide chia 5 phần theo trang "Nội dung trình bày": 01 Quyền riêng tư, 02 Kiến trúc, 03 Giao thức, 04 Mô phỏng, 05 Demo và kết luận.
 
@@ -60,7 +62,7 @@ Slide chia 5 phần theo trang "Nội dung trình bày": 01 Quyền riêng tư, 
 
 **Xong khi:**
 - [ ] Không còn đoạn `> TODO` hoặc `> Chưa thực hiện` (tô vàng) trong bản dựng.
-- [ ] Ch5 có biểu đồ và nhận xét của cả thí nghiệm (a) và (d2).
+- [ ] Ch5 có biểu đồ và nhận xét của thí nghiệm (a), (d2) và (g), kèm mục giới hạn.
 - [ ] Tóm tắt và Ch6 viết theo kết quả cuối cùng, không còn giọng "giữa kỳ".
 - [ ] Mọi hình có đoạn giải thích trong bài, không chỉ có chú thích.
 - [ ] Mục lục, danh mục hình, danh mục bảng đã cập nhật (`update_fields.ps1`).
@@ -71,7 +73,7 @@ Slide chia 5 phần theo trang "Nội dung trình bày": 01 Quyền riêng tư, 
 - Mỗi slide có ghi chú người nói.
 
 **Xong khi:**
-- [ ] Slide kết quả (hiện là slide 19) đã có biểu đồ thật thay cho khung nét đứt.
+- [ ] Slide kết quả (slide 20, 21) đã có biểu đồ thật thay cho khung nét đứt.
 - [ ] Hình trong slide khớp với hình trong báo cáo (cùng nguồn `report/figures/dd/`).
 - [ ] Người ngồi cuối lớp vẫn đọc được chữ (theo [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)).
 
@@ -92,13 +94,14 @@ Kết quả các thí nghiệm lớn (chạy hàng giờ) được trình chiế
 
 - Shadow + tornettools, chạy trong Docker trên Kali (`sim/`).
 - **Thí nghiệm (a)**: ảnh hưởng của tải lên hiệu năng. `--load_scale` = 1,0; 1,5; 2,0 ở quy mô 0,001–0,005.
-- **Thí nghiệm (d2)**: kẻ tấn công kiểm soát 5%, 10%, 20% băng thông ở vị trí Guard và Exit. Đo tỉ lệ circuit có cả Guard và Exit bị kiểm soát, so với lý thuyết g × e. Dùng lại dữ liệu của (a).
+- **Thí nghiệm (d2)**: kẻ tấn công kiểm soát 5%, 10%, 20% băng thông ở vị trí Guard và Exit. Đo tỉ lệ circuit có cả Guard và Exit bị kiểm soát, so với lý thuyết g × e. Dùng lại dữ liệu của (a). Client **không dùng guard** (mặc định tornettools).
+- **Thí nghiệm (g)** (thêm 05/12/2026): so sánh client không guard (G0 = run (a) ở load 1,0) và có guard (G1 = `UseEntryGuards 1`, cùng seed). Đo tỉ lệ circuit bị lộ và tỉ lệ client bị lộ ít nhất một lần theo thời gian.
 
 **Xong khi:**
-- [ ] Image Docker dựng thành công trên Kali (cấu hình mặc định hoặc `ci-pinned`).
-- [ ] Ví dụ Shadow cho 50/50 stream thành công.
-- [ ] Đã chạy thử quy mô 0,1% và ghi lại thời gian, RAM cao nhất → chốt quy mô chính thức.
-- [ ] Có biểu đồ PDF của (a) và `d2_plot.png` của (d2).
+- [x] Image Docker dựng thành công trên Kali (cấu hình mặc định, 05/12/2026).
+- [x] Ví dụ Shadow cho 20/20 stream thành công (đúng con số của tài liệu Shadow v3.3.0; con số 50 là của bản tài liệu cũ). Đạt ngày 05/12/2026.
+- [x] Đã chạy thử quy mô 0,1% và ghi lại thời gian, RAM cao nhất → chốt quy mô chính thức.
+- [x] Có biểu đồ PDF của (a), `d2_plot.png` của (d2), `g_time.png` và `g_circuits.png` của (g) trong `sim/results/`.
 
 ## 5. Ràng buộc
 
@@ -122,7 +125,8 @@ Kết quả các thí nghiệm lớn (chạy hàng giờ) được trình chiế
 | Mốc | Ngày | Ghi chú |
 |---|---|---|
 | Kiểm tra tiến độ giữa kỳ | khoảng 17/11/2026 | Báo cáo giữa kỳ: `report/BaoCao_GiuaKy_Nhom6.docx` (giữ nguyên, không sửa) |
-| Nộp báo cáo cuối kỳ + demo | **Cần xác nhận** | Ngày 29/11/2026 chỉ là giả định ban đầu và đã qua. Xem mục D5 trong file vấn đề |
+| Hạn chót mô phỏng | 09/12/2026 | Từ 10/12 dùng kết quả đã có |
+| Nộp báo cáo cuối kỳ + slide + demo | **12/12/2026** | Người dùng xác nhận 05/12/2026 |
 
 ## 8. Lịch sử quyết định chính
 

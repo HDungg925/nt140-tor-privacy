@@ -1,6 +1,8 @@
 # Các vấn đề còn tồn tại trong báo cáo giữa kỳ (cần xử lý trước/trong bản cuối kỳ)
 
-Cập nhật: 01/12/2026 · Người tổng hợp: agent chính (quản lý dự án)
+Cập nhật: 05/12/2026 · Người tổng hợp: agent chính (quản lý dự án); từ 05/12 phiên làm việc trên Kali cập nhật dần
+
+**Hạn nộp tất cả (báo cáo, slide, demo): 12/12/2026.** Hạn chót mô phỏng: 09/12/2026. Thực tế Dũng làm toàn bộ; phân công trong báo cáo (Bảng 6.1) chỉ để trình bày.
 
 ## Hướng dẫn cho phiên xử lý
 
@@ -158,19 +160,19 @@ Nên làm phần B cùng lúc với phần C, để chữ trong bài khớp vớ
 
 | Mục | Vị trí | Việc cần làm | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|
-| D1 | Ch5 mục "Kết quả" (đang là `> Chưa thực hiện`) | Chèn biểu đồ và nhận xét của thí nghiệm (a) và (d2) | Mô phỏng của Khoa / Dũng | ☐ |
-| D2 | Ch4 mục 4.3 (`> TODO (Khoa)`) | Ảnh chụp màn hình cài đặt và kết quả chạy ví dụ Shadow | Khoa | ☐ |
-| D3 | Bảng 4.1 | CPU máy Khoa đang ghi "(Khoa bổ sung)" | Khoa | ☐ |
-| D4 | Bảng 5.1 | Chốt quy mô chính thức (0,001–0,005) và số lần lặp, dựa trên lần chạy thử 0,1% | Khoa báo `wall_seconds`, `peak_used_mem_mb` | ☐ |
-| D5 | Ch6, Bảng 6.1 | Các mốc thời gian (17/11, 29/11...) chỉ là giả định ban đầu, đã qua. Cập nhật theo tiến độ và hạn thật | Hỏi người dùng hạn nộp thật | ☐ |
-| D6 | Ch6, mục 6.1, và phần Tóm tắt | Đang ghi theo góc nhìn "giữa kỳ"; cần viết lại thành kết quả cuối cùng | D1 | ☐ |
-| D7 | Slide 19 | 2 khung nét đứt đang chờ biểu đồ (a) và (d2) | D1 | ☐ |
+| D1 | Ch5 mục "Kết quả" | Chèn biểu đồ và nhận xét của thí nghiệm (a), (d2) và (g) | Mô phỏng (Dũng) | ☑ 06/12: kết quả (a) (Hình 5.1 `results/a_perf.png`, người dùng duyệt 06/12; Bảng 5.3), (d2) (Bảng 5.4), (g) (Hình 5.2, 5.3, Bảng 5.5); Hình 5.1 cũng ở slide 20 |
+| D2 | Ch4 mục 4.3 | Ảnh chụp màn hình cài đặt và kết quả chạy ví dụ Shadow | Dũng | ☑ 06/12: chèn ảnh `screenshots/shot_00_check_env.png`, `shot_01_example.png` thành Hình 4.2, 4.3 |
+| D3 | Bảng 4.1 | CPU máy Khoa đang ghi "(Khoa bổ sung)" | Dũng | ☑ 05/12: bảng chỉ còn máy thực nghiệm (i5-12450H, 24 GB, Kali kernel 7.1.5, Docker 29, Shadow 3.3.0, tor 0.4.9.17) |
+| D4 | Bảng 5.1 | Chốt quy mô chính thức (0,001–0,005) và số lần lặp (2 hay 3), dựa trên lần chạy thử 0,1% | `wall_seconds`, `peak_used_mem_mb` của run thử | ☑ 05/12: chạy thử 0,001 xong: 41 phút, RAM cả máy cao nhất 11,1 GB, 1,4 GB/run (tgen 596 MB, tor 449 MB, oniontrace 255 MB). **Mạng 0,001 chỉ có 9 relay + 3 authority (3 ứng viên Guard, 3 Exit)** nên kẻ tấn công không chia được thành 5/10/20%: g×e thực tế ~0,11–0,15 ở mọi f. Script d2/g đọc log thật được (12 439 circuit, 200 client). Cần quy mô lớn hơn. **05/12 20:40 người dùng chọn thử 0,005, REPS=2**; mạng 0,005: 46 relay (15 guard, 8 exit, 6 exitguard, 17 middle), 100 markovclient, 100 perfclient, 10 server. `run_one` nay kiểm tra còn ≥ 12 GB trống trước mỗi run và nén log tor/tgen (trừ tgen của perfclient) sau mỗi run. Run đầu bị Ctrl-C lúc 21 phút, chạy lại 21:03. **05/12 22:31 run `a-s0.005-l1.0-r1` xong: 5319 s (88 phút), RAM cả máy cao nhất 15 752 MB, log nén 2451 MB → 837 MB, /data còn 45 GB.** 7 run còn lại × ~89 phút ≈ 10,5 giờ → dự kiến xong ~09:00 06/12, trước hạn 09/12. **Chốt 0,005, REPS=2.** |
+| D5 | Ch6, Bảng 6.1 | Các mốc thời gian (17/11, 29/11...) chỉ là giả định ban đầu, đã qua. Cập nhật theo tiến độ và hạn thật | Hạn thật 12/12/2026 | ◐ 05/12: đã viết lại theo hạn 12/12 và phân công đã chốt (Khoa: demo phần 2–3 + video; Hiệp: review, phân tích, câu hỏi vấn đáp). **Cột trạng thái phải cập nhật lần cuối ngày 11/12** |
+| D6 | Ch6, mục 6.1, và phần Tóm tắt | Đang ghi theo góc nhìn "giữa kỳ"; cần viết lại thành kết quả cuối cùng | D1 | ☑ 06/12: viết lại Tóm tắt, Mở đầu, 6.1 theo kết quả (a), (d2), (g) |
+| D7 | Slide 19–21 | Khung nét đứt chờ biểu đồ | D1 | ◐ 05/12: slide 19 thành "Ba thí nghiệm mô phỏng" (a, d2, g); slide 20 khung kết quả (a), (d2); slide 21 khung kết quả (g). Deck nay 24 slide. Đã `node --check`, chưa dựng trên Windows. 06/12: slide 20 có biểu đồ (a) đã duyệt, số liệu (a) và bảng (d2); slide 21 có biểu đồ (g) và số 98%/18% |
 
 ## E. Chưa kiểm chứng hoặc rủi ro
 
 | Mục | Nội dung | Trạng thái |
 |---|---|---|
-| E1 | Dockerfile và toàn bộ script mô phỏng **chưa được chạy thử trên Linux thật**. Lần dựng đầu tiên của Khoa là lần kiểm tra thật | ☐ |
+| E1 | Dockerfile và toàn bộ script mô phỏng **chưa được chạy thử trên Linux thật** | ☑ 06/12: đã chạy thật toàn bộ luồng `00`–`06`, `run_priority.sh` (8 run 0,005), (d2), (g) và `collect_results.sh` trên Kali; xem D4, F1 |
 | E2 | Tên pluggable transport meek, WebTunnel chưa kiểm chứng (trang tb-manual không truy cập được), nên đồ án chỉ nhắc obfs4 và Snowflake | ☐ (tuỳ chọn) |
 | E3 | Phiên bản tor đầu tiên có Conflux chưa kiểm chứng; slide chỉ ghi "Proposal 329" | ☐ (tuỳ chọn) |
 | E4 | Số liệu Tor Metrics (9 372 relay, 2 525 bridge, ~3,26 triệu người dùng) lấy ngày 11/11/2026. Bản cuối kỳ có thể cập nhật số mới, ghi rõ ngày | ☐ (tuỳ chọn) |
@@ -180,7 +182,21 @@ Nên làm phần B cùng lúc với phần C, để chữ trong bài khớp vớ
 
 ## F. Thí nghiệm mới: guard (người dùng quyết định làm, 05/12/2026)
 
-### F1. So sánh có guard và không có guard ☐
+### F1. So sánh có guard và không có guard ☑ (06/12: kết quả đã vào Ch5, slide 21)
+
+**Đã duyệt 05/12/2026** (người dùng): số lần lặp của G1 bằng `REPS` của (a) (2 hoặc 3, chốt sau chạy thử); G1 dùng cùng seed với G0; phân tích ở f = 5/10/20%, biểu đồ chính f = 10%; "bị lộ" và cách chọn kẻ tấn công giống (d2) (30 lần). Tên trong báo cáo: **thí nghiệm (g)**, mục 5.3.
+
+**Đã làm (05/12/2026):**
+- `04_generate.sh`: biến `GUARDS=1` đổi `UseEntryGuards 0` → `1` trong `conf/tor.client.torrc` của run, ghi `guards=` vào `nt140_params.txt`.
+- `run_experiment_g.sh` (G1 + phân tích), `run_priority.sh` (chạy a-l1.0, g1, a-l1.5, a-l2.0 cho mỗi lần lặp, phân tích sau mỗi lần lặp), hàm `run_one` trong `common.sh`.
+- `analyze_g.py` (dùng lại hàm của `analyze_d2.py`; mặc định chỉ xét `markovclient`; in số Guard khác nhau/client để kiểm tra guard đã bật) và `tests/test_analyze_g.py` (5 bài, dữ liệu giả lập: G0 lên ~98%, G1 dừng ~11% ở f = 10%). Đã chạy thử toàn bộ luồng shell bằng tornettools giả.
+- Báo cáo: mục 5.3, Bảng 5.2, mục Giới hạn. Slide 19, 21.
+- **Kết quả lần lặp 1 (06/12/2026, 0,005, f = 10%):** G0 có 14,1 Guard khác nhau/client, G1 đúng 1 → guard đã bật đúng. Tỉ lệ circuit lộ gần như bằng nhau (G0 2,77%, G1 2,55%, lý thuyết g×e 2,77%), nhưng **client bị lộ ≥ 1 lần cuối phiên: G0 99,7%, G1 16,0%** (f = 5%: 96,4% / 12,9%; f = 20%: 100% / 26,0%). (d2) trên 3 run (a): mô phỏng khớp g×e sai lệch ≤ 0,0011.
+- **Giới hạn cần ghi vào báo cáo:** mạng 0,005 chỉ có 15 ứng viên Guard và 14 Exit, mỗi relay chiếm phần băng thông lớn, nên khi chọn relay cho tới khi đạt f, phần thực tế g, e vượt f (f = 5% → g ≈ 0,12–0,14; f = 10% → ≈ 0,16–0,18; f = 20% → ≈ 0,25–0,28). So sánh với lý thuyết vẫn đúng vì lý thuyết dùng g×e thực tế; trục x của biểu đồ là f *mục tiêu*.
+- `run_experiment_d2.sh` báo lỗi giả vì container không có lệnh `column` (kết quả d2 vẫn đủ); đã sửa 06/12 để in thẳng CSV khi thiếu `column`.
+- **Lần lặp 2 (06/12/2026, f = 10%):** client bị lộ ≥ 1 lần: G0 96,7%, G1 20,3%; circuit lộ G0 2,60%, G1 3,70% (lý thuyết 2,58% / 3,67%). 8/8 run xong 06/12 11:17; kết quả trong `sim/results/` (`collect_results.sh` đã sửa để đọc PDF trong `plots/<tên>/`). Lúc 05:07 driver NVIDIA lỗi làm Xorg treo (màn hình đen) nhưng mô phỏng không bị ảnh hưởng.
+- **06/12/2026 người dùng đã duyệt** 2 biểu đồ `g_time.png`, `g_circuits.png` (màu G0 `#C8553D`, G1 `#2E8B7A` theo DESIGN-SYSTEM mục 2.2; nhãn trục x đổi thành "Tỉ lệ băng thông mục tiêu mà kẻ tấn công muốn kiểm soát ở mỗi vị trí" theo yêu cầu người dùng, áp dụng cả cho `d2_plot.png`; đã vẽ lại 06/12 19:49 từ log cũ, số liệu không đổi). Bản dùng cho báo cáo/slide là bản vẽ lại sau lần lặp 2 trong `sim/results/`.
+- **Đã xong 06/12:** 2 biểu đồ và số liệu đã vào chương 5 và slide 21. Hàng tiêu đề bảng trong docx không còn tô màu (`build_report.py`).
 
 - **Câu hỏi:** cơ chế guard của Tor bảo vệ người dùng trước kẻ tấn công kiểm soát một phần băng thông như thế nào?
 - **Kiểm chứng khả thi (05/12/2026, agent chính, đã ghi vào `references/verified-facts.md`):**
@@ -201,3 +217,17 @@ Nên làm phần B cùng lúc với phần C, để chữ trong bài khớp vớ
   - mỗi tiến trình client giả lập 100 người dùng (`--process_scale` 0,01), nên "client" ở đây là tiến trình, không phải từng người;
   - mô phỏng dài 1 giờ, trong khi guard tồn tại tới 120 ngày;
   - ở quy mô 0,001 chỉ có ít tiến trình client, nên cần lặp nhiều lần chọn kẻ tấn công.
+
+---
+
+## G. Sự cố và quyết định khi chạy thật (từ 05/12/2026)
+
+| Mục | Nội dung | Trạng thái |
+|---|---|---|
+| G1 | Docker 29 mặc định dùng containerd image store, lưu ngoài `data-root` → lần dựng đầu làm đầy ổ `/`. Đã thêm `"features": {"containerd-snapshotter": false}` vào `/etc/docker/daemon.json`; ghi vào hướng dẫn cài đặt | ☑ 05/12 |
+| G2 | Ví dụ Shadow cho **20/20** stream, không phải 50/50: tài liệu Shadow v3.3.0 ghi tổng 20 (client 10 + torclient 10). Đã sửa `01_example.sh`, hướng dẫn, `PROJECT-REQUIREMENTS.md`, `CLAUDE.md`, slide demo; ghi `verified-facts.md` | ☑ 05/12 |
+| G3 | Các script `.sh` trong git có mode 644 nhưng `run_experiment_a.sh` gọi thẳng `"$HERE/04_generate.sh"` → sẽ lỗi Permission denied. Đã đổi thành gọi qua `bash` và `chmod +x` | ☑ 05/12 |
+| G4 | Demo phần 3 dùng gói `tor` của Kali (0.4.9.16): kho deb của Tor Project chỉ có codename Debian/Ubuntu, không có `kali-rolling` | ☑ 05/12 (ghi trong `HUONG_DAN_DEMO.md`) |
+| G5 | Hình 4.1 chỉ có khối "Script (d2)"; cần thành "Script (d2, g)" | ◐ 05/12: đã sửa `gen_dd.py` (khối "Script (d2, g)" / `analyze_*.py`, ô kết quả "Tỉ lệ lộ (d2, g)"), sinh lại HTML, xuất PNG bằng Chrome headless trên Kali (`export_png.py` nay tự dùng Chrome khi không có Edge) và đã xem ảnh; bỏ TODO trong bài. Người dùng **tạm duyệt** 05/12. **Còn:** chạy `self_check.py` + `verify_geometry.py` trên Windows (skill chỉ cài ở đó); dựng lại báo cáo và slide 18 |
+| G6 | Tóm tắt, Mở đầu, Ch6 mục 6.1 chưa nhắc thí nghiệm (g); viết khi có kết quả (cùng D6) | ☑ 06/12 |
+| G7 | Chi tiết giao diện demo chưa kiểm chứng: sơ đồ circuit của Tor Browser có hiện IP không; vị trí `/etc/tor/torrc` của gói Kali. Đánh dấu [kiểm tra khi tập] trong `HUONG_DAN_DEMO.md` | ☐ |

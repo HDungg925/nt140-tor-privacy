@@ -1,0 +1,8 @@
+month=2026-10
+network_scale=0.001
+load_scale=1.0
+seed=1
+guards=0
+generated_at=2026-12-05T12:48:40+00:00
+wall_seconds=2452
+peak_used_mem_mb=11109

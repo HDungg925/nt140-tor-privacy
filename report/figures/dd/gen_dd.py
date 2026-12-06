@@ -535,7 +535,7 @@ def fig_onion_service():
 def fig_simulation():
     d = D("fig_simulation", "Môi trường mô phỏng của nhóm", "Architecture",
           "Dữ liệu Tor Metrics được tornettools stage và generate thành cấu hình; Shadow chạy tor, tgen, "
-          "oniontrace trong Docker Ubuntu 24.04 trên Kali; log được tornettools parse/plot và script (d2) phân tích.")
+          "oniontrace trong Docker Ubuntu 24.04 trên Kali; log được tornettools parse/plot và script (d2, g) phân tích.")
     d.c("Zones: Kali host > Docker container")
     d.zone(260, 40, 980, 536, "Máy Kali Linux", lw=196)
     d.zone(284, 100, 932, 452, "Docker · Ubuntu 24.04", lw=268, dash=True, strength=0.40, fill=0.03)
@@ -562,12 +562,12 @@ def fig_simulation():
     d.node(c2[0], r1[0], c2[1], r1[1], "Shadow", "tor · tgen · oniontrace", "focal")
     d.node(c3[0], r1[0], c3[1], r1[1], "Log", "shadow.data", "store")
     d.node(c2[0], r2[0], c2[1], r2[1], "tornettools", "parse → plot", "backend")
-    d.node(c3[0], r2[0], c3[1], r2[1], "Script (d2)", "analyze_d2.py", "backend")
+    d.node(c3[0], r2[0], c3[1], r2[1], "Script (d2, g)", "analyze_*.py", "backend")
     d.c("Results row")
     d.line(c2[0] + c2[1] / 2, r2[0] + r2[1], c2[0] + c2[1] / 2, 488 - 12, MUTED, 2)
     d.line(1062, r2[0] + r2[1], 1062, 488 - 12, MUTED, 2)
     d.node(c2[0], 488, c2[1], 48, "Biểu đồ (a)", None, "external", ny=520)
-    d.node(c3[0], 488, c3[1], 48, "Tỉ lệ lộ (d2)", None, "external", ny=520)
+    d.node(c3[0], 488, c3[1], 48, "Tỉ lệ lộ (d2, g)", None, "external", ny=520)
     d.c("Run order note, left of results")
     d.text(316, 384, "Chạy bằng các script", 20, INK, 600)
     d.text(316, 414, "sim/scripts/00 → 06", 18, INK, None, "start", MONO)

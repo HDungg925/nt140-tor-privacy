@@ -9,7 +9,8 @@ PLOT="${1:?tên bộ biểu đồ}"; shift
 dirs=(); labels=()
 for NAME in "$@"; do
     OUT="$RUNS/$NAME"
-    if ! ls "$OUT"/tornet.plot.data/*.json >/dev/null 2>&1; then
+    # Coi là chưa parse nếu thiếu, hoặc file rỗng (gặp 06/12/2026: máy tắt không sạch làm file 0 byte)
+    if [ ! -s "$OUT/tornet.plot.data/simulation_info.json" ] || [ ! -s "$OUT/tgen.analysis.json.xz" ]; then
         log "parse $NAME"
         tornettools parse "$OUT"
     fi
