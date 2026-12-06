@@ -20,7 +20,7 @@ File này trả lời câu hỏi **đồ án phải giao những gì và thế n
 | Thành viên | MSSV | Phụ trách |
 |---|---|---|
 | Phan Hoàng Dũng | 24520348 | Lý thuyết, kiến trúc và giao thức, hình vẽ, slide; dựng môi trường và chạy toàn bộ mô phỏng (máy 24 GB) |
-| Huỳnh Đăng Khoa | 24520815 | Demo phần 2–3 (Tor Browser + Wireshark, onion service), video dự phòng |
+| Huỳnh Đăng Khoa | 24520815 | Demo Tor Browser + Wireshark và onion service (phần 1–2 theo thứ tự mới 07/12), video dự phòng |
 | Nguyễn Đức Hiệp | 24520482 | Review nội dung, phân tích kết quả, bộ câu hỏi vấn đáp |
 
 Phân công trên là phân công ghi trong báo cáo (chốt 05/12/2026); thực tế Dũng làm toàn bộ.
@@ -73,7 +73,7 @@ Slide chia 5 phần theo trang "Nội dung trình bày": 01 Quyền riêng tư, 
 - Mỗi slide có ghi chú người nói.
 
 **Xong khi:**
-- [ ] Slide kết quả (slide 20, 21) đã có biểu đồ thật thay cho khung nét đứt.
+- [x] Slide kết quả (slide 21, 22 theo thứ tự mới 07/12) đã có biểu đồ thật thay cho khung nét đứt.
 - [ ] Hình trong slide khớp với hình trong báo cáo (cùng nguồn `report/figures/dd/`).
 - [ ] Người ngồi cuối lớp vẫn đọc được chữ (theo [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)).
 

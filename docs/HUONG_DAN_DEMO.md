@@ -4,9 +4,11 @@ Demo trực tiếp trên máy Kali của Dũng, **có video quay sẵn làm dự
 
 | Phần | Nội dung | Thời lượng gợi ý |
 |---|---|---|
-| 1 | Mạng Tor nhỏ chạy trên Shadow (`01_example.sh`) | 2–3 phút |
-| 2 | Tor Browser + Wireshark: chỉ thấy kết nối TLS tới Guard, không thấy tên miền đích | 4–5 phút |
-| 3 | Tự dựng một onion service v3 và truy cập bằng Tor Browser | 4–5 phút |
+| 1 | Tor Browser + Wireshark: chỉ thấy kết nối TLS tới Guard, không thấy tên miền đích | khoảng 3 phút |
+| 2 | Tự dựng một onion service v3 và truy cập bằng Tor Browser | khoảng 3 phút |
+| 3 | Mạng Tor nhỏ chạy trên Shadow (`01_example.sh`), dẫn sang phần mô phỏng | khoảng 2 phút |
+
+**Vị trí trong bài thuyết trình (chốt 07/12/2026):** demo nằm ngay sau phần lý thuyết (slide 17 "Demo: Tor hoạt động thực tế ra sao"), trước phần mô phỏng (slide 18–22). Thứ tự 1 → 2 → 3 như bảng trên: hai phần đầu là Tor như người dùng thật vẫn dùng, phần 3 (Shadow) dẫn thẳng sang slide 18 "Vì sao mô phỏng". Câu mở đầu gợi ý: "Trước khi vào phần mô phỏng, nhóm demo nhanh xem Tor hoạt động thực tế ra sao: người quan sát mạng thấy gì, và máy chủ ẩn danh thế nào."
 
 Kết quả các thí nghiệm lớn ((a), (d2), guard) **không chạy trực tiếp**: trình chiếu bằng biểu đồ đã chạy sẵn trên slide.
 
@@ -23,7 +25,7 @@ Mọi bước bên dưới lấy từ trang chính thức của Tor Project. Ngu
 - Wireshark 4.6 (user `dungx` thuộc nhóm `wireshark`, nên bắt gói được mà không cần sudo);
 - OBS Studio 32.2;
 - Firefox ESR của Kali (dùng để so sánh với trình duyệt thường);
-- Docker image `nt140-shadow:latest` (phần 1).
+- Docker image `nt140-shadow:latest` (phần 3).
 
 ### Cài Tor Browser
 
@@ -45,7 +47,7 @@ Theo trang cài đặt Tor Browser trên GNU/Linux của Tor Project:
    ./start-tor-browser.desktop --register-app   # (tuỳ chọn) thêm vào menu ứng dụng
    ```
 
-### Cài tor (cho phần 3)
+### Cài tor (cho phần 2)
 
 ```bash
 sudo apt update && sudo apt install tor
@@ -59,23 +61,7 @@ sudo apt update && sudo apt install tor
 
 ---
 
-## Phần 1 — Mạng Tor nhỏ trên Shadow
-
-```bash
-# host (trong tmux)
-DATA_DIR=/data/nt140-data bash sim/docker/run.sh
-# trong container
-bash /work/repo/sim/scripts/01_example.sh
-```
-
-Chạy khoảng 5 giây thời gian thật, cho 30 phút thời gian mô phỏng. Kết quả đúng (theo tài liệu Shadow v3.3.0, đã chạy thử ngày 05/12/2026): **20 stream thành công** phía client (client 10 + torclient 10), fileserver thấy 20.
-
-**Kịch bản nói:**
-> "Đây là mạng Tor riêng, chạy hoàn toàn trong Shadow trên máy này: 1 directory authority, 2 exit, 4 relay, 1 fileserver và 2 client. Client `torclient` tải file qua Tor, còn `client` tải trực tiếp để so sánh. Shadow chạy chương trình tor thật nhưng giả lập thời gian và mạng, nên 30 phút mô phỏng chỉ mất vài giây. Kết quả: cả 20 lượt tải đều thành công. Các thí nghiệm lớn của nhóm dùng đúng cơ chế này, nhưng với mạng dựng từ dữ liệu Tor Metrics thật."
-
----
-
-## Phần 2 — Tor Browser + Wireshark: người quan sát mạng thấy gì
+## Phần 1 — Tor Browser + Wireshark: người quan sát mạng thấy gì
 
 **Mục tiêu:** cho thấy người quan sát trên mạng cục bộ (ISP, wifi) chỉ thấy máy mình nối TLS tới **một** relay (Guard), và không thấy tên miền đang truy cập. So sánh với Firefox thường thì thấy rõ tên miền.
 
@@ -117,7 +103,7 @@ Câu "biết đang dùng Tor nhưng không biết vào trang nào" là **điều
 
 ---
 
-## Phần 3 — Tự dựng onion service v3
+## Phần 2 — Tự dựng onion service v3
 
 Theo trang "Set up Your Onion Service" của Tor Project (community.torproject.org/onion-services/setup/).
 
@@ -156,14 +142,33 @@ Theo trang "Set up Your Onion Service" của Tor Project (community.torproject.o
 
 ---
 
+## Phần 3 — Mạng Tor nhỏ trên Shadow (dẫn vào phần mô phỏng)
+
+```bash
+# host (trong tmux; mở sẵn container trước buổi thuyết trình)
+DATA_DIR=/data/nt140-data bash sim/docker/run.sh
+# trong container
+bash /work/repo/sim/scripts/01_example.sh
+```
+
+Chạy khoảng 5 giây thời gian thật, cho 30 phút thời gian mô phỏng. Kết quả đúng (theo tài liệu Shadow v3.3.0, đã chạy thử ngày 05/12/2026): **20 stream thành công** phía client (client 10 + torclient 10), fileserver thấy 20.
+
+**Kịch bản nói:**
+> "Đây là mạng Tor riêng, chạy hoàn toàn trong Shadow trên máy này: 1 directory authority, 2 exit, 4 relay, 1 fileserver và 2 client. Client `torclient` tải file qua Tor, còn `client` tải trực tiếp để so sánh. Shadow chạy chương trình tor thật nhưng giả lập thời gian và mạng, nên 30 phút mô phỏng chỉ mất vài giây. Kết quả: cả 20 lượt tải đều thành công. Các thí nghiệm lớn của nhóm dùng đúng cơ chế này, nhưng với mạng dựng từ dữ liệu Tor Metrics thật."
+
+**Câu chuyển sang slide "Vì sao mô phỏng":**
+> "Vừa rồi là mạng Tor thật. Còn đây là mạng Tor chạy hoàn toàn trên máy này; nhóm phóng to chính cách này lên để làm thí nghiệm."
+
+---
+
 ## Danh sách kiểm tra trước buổi demo
 
 - [ ] Sạc đầy máy, mang theo sạc; kiểm tra cổng xuất hình (HDMI) với máy chiếu của phòng.
 - [ ] Khởi động vào **Kali**.
-- [ ] `docker images` có `nt140-shadow:latest`; đã chạy thử `01_example.sh` trong ngày.
+- [ ] `docker images` có `nt140-shadow:latest`; đã chạy thử `01_example.sh` trong ngày; mở sẵn một terminal đã vào container cho phần 3.
 - [ ] Tor Browser kết nối được ở mạng của phòng demo; nếu bị chặn, đã thử bridge.
 - [ ] Wireshark: chọn sẵn card mạng; ghi sẵn 3 bộ lọc ra giấy hoặc lưu thành nút lọc.
-- [ ] Phần 3: `python3 -m http.server` đang chạy; `tor` đã khởi động lại; địa chỉ `.onion` đã kiểm tra truy cập được trước giờ demo (lần đầu công bố descriptor có thể mất một lúc).
+- [ ] Phần 2: `python3 -m http.server` đang chạy; `tor` đã khởi động lại; địa chỉ `.onion` đã kiểm tra truy cập được trước giờ demo (lần đầu công bố descriptor có thể mất một lúc).
 - [ ] Tắt thông báo, đóng các ứng dụng chat và email; phóng to chữ terminal và Wireshark (Ctrl + `+`).
 - [ ] Video dự phòng của cả 3 phần có sẵn trên máy **và** trên USB.
 - [ ] Biểu đồ (a), (d2), guard đã có trên slide.

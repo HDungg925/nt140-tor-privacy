@@ -126,8 +126,8 @@ async function icon(name, color, px = 256) {
     ["FaEyeSlash", "Quyền riêng tư trên Internet", "Siêu dữ liệu, các phương pháp bảo vệ, ẩn danh có khả thi?"],
     ["FaSitemap", "Kiến trúc mạng Tor", "Thành phần, circuit, mã hoá nhiều lớp, chọn đường"],
     ["FaExchangeAlt", "Các giao thức của Tor", "Cell, dựng circuit (ntor), onion service v3"],
-    ["FaFlask", "Mô phỏng với Shadow", "Môi trường, thí nghiệm (a) hiệu năng, (d2) tấn công"],
-    ["FaPlay", "Demo và kết luận", "Shadow, Tor Browser + Wireshark, onion service"],
+    ["FaPlay", "Demo", "Tor Browser + Wireshark, onion service, mạng Tor nhỏ trên Shadow"],
+    ["FaFlask", "Mô phỏng với Shadow và kết luận", "Môi trường, thí nghiệm (a) hiệu năng, (d2) tấn công, (g) guard"],
   ];
   for (let i = 0; i < agenda.length; i++) {
     const y = 1.55 + i * 1.05;
@@ -338,7 +338,23 @@ async function icon(name, color, px = 256) {
   }
   s.addNotes("Nguồn: blog Tor Project (04/05/2022 và 02/09/2022) và tor-spec (Proposal 324, Proposal 329). Phiên bản tor đầu tiên có Conflux chưa được nhóm kiểm chứng nên không ghi trên slide.");
 
-  // ================================================================== 17. Why simulate + tools
+  // ================================================================== 17. Demo (trước phần mô phỏng; thứ tự 2 → 3 → 1 cũ, chốt 07/12/2026)
+  s = add("CONTENT", "Demo: Tor hoạt động thực tế ra sao", "Demo");
+  const demo = [["FaWifi", "Tor Browser + Wireshark", "Chỉ thấy kết nối TLS tới Guard, không thấy tên miền đích"],
+                ["FaLock", "Onion service tự dựng", "Tạo địa chỉ .onion v3 và truy cập qua Tor Browser"],
+                ["FaTerminal", "Shadow: mạng Tor nhỏ", "1 authority, 2 exit, 4 relay, client; 30 phút mô phỏng, 20 stream thành công"]];
+  for (let i = 0; i < 3; i++) {
+    const x = 0.7 + i * 4.05;
+    card(s, x, 1.6, 3.75, 4.3);
+    text(s, `${i + 1}`, { x: x + 0.25, y: 1.75, w: 0.8, h: 0.9, fontSize: 44, bold: true, color: C.accent2, fontFace: THEME.headFontFace });
+    await iconCircle(s, x + 2.6, 1.85, 0.8, demo[i][0], C.accent1);
+    text(s, [{ text: demo[i][1], options: { bold: true, fontSize: 19, color: C.text2, breakLine: true } },
+             { text: demo[i][2], options: { fontSize: 16 } }], { x: x + 0.3, y: 2.95, w: 3.15, h: 2.8 });
+  }
+  text(s, "Có video quay sẵn dự phòng nếu demo trực tiếp gặp sự cố", { x: 0.7, y: 6.2, w: 11.9, h: 0.4, italic: true, fontSize: 14, color: C.accent5 });
+  s.addNotes("Mở đầu: \"Trước khi vào phần mô phỏng, nhóm demo nhanh xem Tor hoạt động thực tế ra sao: người quan sát mạng thấy gì, và máy chủ ẩn danh thế nào.\" (1) Tor Browser + Wireshark: so với Firefox thường, chỉ thấy TLS tới một Guard, không thấy tên miền (minh hoạ slide \"Không relay nào biết cả hai đầu\"). (2) Onion service: đã bật sẵn máy chủ web và tor trước buổi thuyết trình, chỉ mở file hostname và truy cập (minh hoạ slide onion service v3). (3) Shadow: chạy 01_example.sh trong cửa sổ container mở sẵn. Câu chuyển sang phần mô phỏng: \"Vừa rồi là mạng Tor thật. Còn đây là mạng Tor chạy hoàn toàn trên máy này; nhóm phóng to chính cách này lên để làm thí nghiệm.\"");
+
+  // ================================================================== 18. Why simulate + tools
   s = add("CONTENT", "Vì sao mô phỏng, và mô phỏng bằng gì", "Mô phỏng");
   const tools = [["FaProjectDiagram", "Shadow", "Mô phỏng sự kiện rời rạc, chạy chương trình tor thật trong mạng ảo"],
                  ["FaDatabase", "tornettools", "Sinh mạng Tor thu nhỏ từ dữ liệu Tor Metrics thật"],
@@ -356,12 +372,12 @@ async function icon(name, color, px = 256) {
        { x: 1.0, y: 5.65, w: 11.3, h: 0.9, fontSize: 16, valign: "middle", color: C.text2 });
   s.addNotes("Nguồn: research.torproject.org/tools. Shadow v3.3.0; tornettools (Jansen et al., USENIX Security 2021).");
 
-  // ================================================================== 18. Environment fig
+  // ================================================================== 19. Environment fig
   s = add("CONTENT", "Môi trường: Shadow trong Docker trên Kali");
   fig(s, "dd/png/fig_simulation.png", 0.6, 1.4, 12.1, 5.45, "Kiến trúc môi trường mô phỏng");
   s.addNotes("Shadow chỉ hỗ trợ chính thức Ubuntu 22.04/24.04, Debian 12/13, Fedora 42 nên chạy trong Docker Ubuntu 24.04 với --shm-size lớn và seccomp=unconfined. Máy chính 24 GB RAM. README tornettools: mạng 1% chạy 60 phút có thể cần tới 30 GiB RAM, nên chọn quy mô 0,1–0,5%.");
 
-  // ================================================================== 19. Experiments
+  // ================================================================== 20. Experiments
   s = add("CONTENT", "Ba thí nghiệm mô phỏng");
   const exps = [["FaChartLine", "(a) Ảnh hưởng của tải", ["network_scale: 0,001 – 0,005", "load_scale: 1,0 · 1,5 · 2,0", "Đo: TTFB, TTLB, thông lượng, lỗi"]],
                 ["FaUserShield", "(d2) Kẻ tấn công nắm f", ["f = 5%, 10%, 20% ở Guard và Exit", "Circuit có cả Guard và Exit bị nắm", "So với lý thuyết g × e"]],
@@ -383,7 +399,7 @@ async function icon(name, color, px = 256) {
     text(s, label, { x: x + 0.3, y: y + 0.1, w: w - 0.6, h: h - 0.2, fontSize: 15, italic: true, align: "center", valign: "middle", color: C.accent5 });
   };
 
-  // ================================================================== 20. Results (a), (d2)
+  // ================================================================== 21. Results (a), (d2)
   s = add("CONTENT", "Kết quả (a) và (d2)");
   fig(s, "results/a_perf.png", 0.5, 1.5, 7.6, 3.04, "Thời gian tải 1 MiB, 5 MiB và dựng circuit theo mức tải");  // người dùng duyệt 06/12/2026
   text(s, bullets(["Tải ×1,5 và ×2: lỗi 0%, dựng circuit ~0,58 s", "Goodput lượt tải 5 MiB: 37,1 → 32,4 Mbit/s (−13%)", "Hai seed chênh nhau nhiều hơn các mức tải (tải 1 MiB)"]),
@@ -400,7 +416,7 @@ async function icon(name, color, px = 256) {
        { x: 0.7, y: 6.3, w: 11.9, h: 0.4, italic: true, fontSize: 14, color: C.accent5 });
   s.addNotes("Mạng 0,5%, 2 lần lặp mỗi mức tải. (a): số liệu từ perfclient, mỗi chỉ số là trung vị trong run rồi lấy trung bình 2 lần lặp. Tải 1,0/1,5/2,0: lỗi 0%; dựng circuit 0,58 s; goodput lượt tải 5 MiB 37,1/33,8/32,4 Mbit/s, giảm ở cả hai seed; tải 5 MiB 3,01/3,20/3,17 s. Thời gian tải 1 MiB: seed 2 chậm hơn seed 1 khoảng 0,35 s ở mọi mức tải, nên cấu trúc mạng (do seed quyết định) ảnh hưởng nhiều hơn tải. Chi phí mô phỏng tăng: 88 → 141 phút, RAM 15,1 → 22,3 GB. (d2): chọn ngẫu nhiên relay tới khi đủ f băng thông ở Guard và Exit, 30 lần; tỉ lệ circuit có cả Guard và Exit của kẻ tấn công khớp g × e (g, e là băng thông thực tế, lớn hơn f vì mạng nhỏ). f tăng 4 lần thì rủi ro tăng gần 5 lần. Mức tải không ảnh hưởng vì tor chọn relay theo trọng số băng thông trong consensus.");
 
-  // ================================================================== 21. Results (g)
+  // ================================================================== 22. Results (g)
   s = add("CONTENT", "Kết quả (g): có guard và không guard");
   fig(s, "results/g_time.png", 0.5, 1.5, 8.0, 4.6, "Tỉ lệ client bị lộ ít nhất một lần theo thời gian, f = 10%");
   card(s, 8.8, 1.55, 3.9, 4.5);
@@ -415,24 +431,8 @@ async function icon(name, color, px = 256) {
        { x: 0.7, y: 6.3, w: 11.9, h: 0.4, italic: true, fontSize: 14, color: C.accent5 });
   s.addNotes("Mạng 0,5%, tải 1,0, 2 lần lặp × 30 lần chọn kẻ tấn công, mốc 0 là circuit đầu tiên. Không guard (G0): 44% client bị lộ sau 5 phút, 75% sau 10 phút, 98% cuối phiên. Có guard (G1): lên 18% trong 5 phút đầu rồi đứng yên; con số này gần bằng g thực tế ở vị trí Guard (18,3%), vì client chỉ bị lộ khi guard của nó thuộc kẻ tấn công. Tỉ lệ circuit bị lộ của cả hai nhóm bám sát g × e của chính nhóm đó (G0 2,69% so với 2,67%; G1 3,13% so với 3,14%). Giới hạn: mỗi tiến trình client đại diện 100 người dùng; mô phỏng 1 giờ trong khi guard dùng tới 120 ngày; mạng nhỏ nên g thực tế lớn hơn mức f mục tiêu.");
 
-  // ================================================================== 22. Demo
-  s = add("CONTENT", "Demo", "Demo và kết luận");
-  const demo = [["FaTerminal", "Shadow: mạng Tor nhỏ", "1 authority, 2 exit, 4 relay, client; 30 phút mô phỏng, 20 stream thành công"],
-                ["FaWifi", "Tor Browser + Wireshark", "Chỉ thấy kết nối TLS tới Guard, không thấy tên miền đích"],
-                ["FaLock", "Onion service tự dựng", "Tạo địa chỉ .onion v3 và truy cập qua Tor Browser"]];
-  for (let i = 0; i < 3; i++) {
-    const x = 0.7 + i * 4.05;
-    card(s, x, 1.6, 3.75, 4.3);
-    text(s, `${i + 1}`, { x: x + 0.25, y: 1.75, w: 0.8, h: 0.9, fontSize: 44, bold: true, color: C.accent2, fontFace: THEME.headFontFace });
-    await iconCircle(s, x + 2.6, 1.85, 0.8, demo[i][0], C.accent1);
-    text(s, [{ text: demo[i][1], options: { bold: true, fontSize: 19, color: C.text2, breakLine: true } },
-             { text: demo[i][2], options: { fontSize: 16 } }], { x: x + 0.3, y: 2.95, w: 3.15, h: 2.8 });
-  }
-  text(s, "Có video quay sẵn dự phòng nếu demo trực tiếp gặp sự cố", { x: 0.7, y: 6.2, w: 11.9, h: 0.4, italic: true, fontSize: 14, color: C.accent5 });
-  s.addNotes("Thứ tự demo: chạy 01_example.sh (vài phút), mở Tor Browser + Wireshark, rồi onion service.");
-
   // ================================================================== 23. Conclusion
-  s = add("CLOSING_DARK", "Kết luận");
+  s = add("CLOSING_DARK", "Kết luận", "Kết luận");
   const concl = [["Đã làm", ["Phân tích quyền riêng tư, ẩn danh và giới hạn", "Phân tích kiến trúc, giao thức Tor (đối chiếu đặc tả)", "Dựng môi trường mô phỏng Shadow + tornettools", "Thí nghiệm hiệu năng (a), tương quan (d2), guard (g)"]],
                  ["Hướng phát triển", ["Thêm relay độc hại mới vào mạng (d1)", "So sánh với công cụ chọn đường TorPS", "Đo ảnh hưởng của congestion control, Conflux"]]];
   for (let i = 0; i < 2; i++) {
