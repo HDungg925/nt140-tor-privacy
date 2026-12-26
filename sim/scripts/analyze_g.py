@@ -38,8 +38,8 @@ from analyze_d2 import find_consensus, parse_circuit_events, pick, positions  # 
 
 GROUPS = ("G0", "G1")
 GROUP_LABEL = {"G0": "Không guard (G0)", "G1": "Có guard (G1)"}
-# Màu theo docs/DESIGN-SYSTEM.md mục 2.2: accent4 đỏ "tấn công" cho G0 (lộ nhiều),
-# accent3 xanh "an toàn" cho G1; chữ dk1, đường lý thuyết màu muted của sơ đồ, lưới accent6.
+# Màu: đỏ "tấn công" cho G0 (lộ nhiều),
+# xanh "an toàn" cho G1; các màu còn lại dùng chung với sơ đồ trong báo cáo.
 COLOR = {"G0": "#C8553D", "G1": "#2E8B7A", "theory": "#5E4F77", "ink": "#1F1530", "grid": "#D9CCEA"}
 
 

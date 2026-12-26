@@ -46,7 +46,7 @@ Mỗi dòng là một thông tin được dùng trong báo cáo, kèm nguồn g�
 | Tham số generate: `--network_scale` (mặc định 0.1), `--process_scale` (0.01), `--server_scale` (0.1), `--load_scale` (1.0) | tornettools/tornettools (argparse) |
 | OnionTrace ghi các sự kiện control port (vd. BW, CIRC, STREAM) ở chế độ `log` | https://github.com/shadow/oniontrace (README) |
 
-## Chưa kiểm chứng trực tiếp — đánh dấu [CẦN KIỂM TRA] trong báo cáo
+## Chưa kiểm chứng trực tiếp ở lần đối chiếu này
 
 - Tên các pluggable transport đang có trong Tor Browser (meek, WebTunnel): trang tb-manual.torproject.org không truy cập được lúc kiểm tra.
 - Số lượng primary guard mặc định (guard-spec): chưa trích được con số cụ thể.
@@ -95,11 +95,12 @@ Mỗi dòng là một thông tin được dùng trong báo cáo, kèm nguồn g�
 | Gói `onionperf-2026-10.tar.xz` trên CollecTor (tải 05/12/2026, file tar kiểm tra `xz -t` đạt) chỉ chứa dữ liệu ngày 28–31/10 (17 file); 2 file bị cụt ngay trong gói: `2026-10-30.op-hk9a-cc…`, `2026-10-31.op-nl9a-conflux…`. `03_stage.sh` chuyển file hỏng sang `onionperf-2026-10.bad/` | kiểm tra trực tiếp trên dữ liệu tải về |
 | Mạng tornettools từ dữ liệu 2026-10: `--network_scale 0.001` → 9 relay (cờ trong consensus mô phỏng: 3 Guard không Exit, 3 Exit) + 3 authority, 100 markovclient, 100 perfclient, 10 server; chạy 41 phút thật, RAM cả máy cao nhất 11,1 GB, 1,4 GB đĩa. `0.005` → 46 relay (15 guard, 8 exit, 6 exitguard, 17 middle), vẫn 100 markovclient, 100 perfclient | `shadow.config.yaml`, `nt140_params.txt` của run `test-s0.001`, `a-s0.005-l1.0-r1` (05/12/2026) |
 | `tornettools parse` chỉ đọc log oniontrace và log tgen của `perfclient*` | tornettools `parse_oniontrace.py`, `parse_tgen.py` (regex tên file) |
-| `tornettools parse` ghi `tornet.plot.data/`: `time_to_last_byte_recv.exit.json` theo cỡ tải (51200, 1048576, 5242880 byte; giây), `perfclient_circuit_build_time.exit.json` (giây), `perfclient_goodput_5MiB.exit.json` (MiB thứ 5 của lượt tải 5 MiB; nhãn biểu đồ "Mbit/s"), `error_rate.exit.json` (mỗi client một cặp [tỉ lệ lỗi %, độ phân giải]) | tornettools `parse_tgen.py` (`__get_client_goodput`, `__get_error_rate`), `plot.py` (xlabel) trong image 05/12/2026 |
+| `tornettools parse` ghi `tornet.plot.data/`: `time_to_last_byte_recv.exit.json` theo cỡ tải (51200, 1048576, 5242880 byte; giây), `perfclient_circuit_build_time.exit.json` (giây), `perfclient_goodput_5MiB.exit.json` (MiB thứ 5 của lượt tải 5 MiB; **lưu theo Mibit/s**, `plot.py` mới nhân 2^20/1e6 để vẽ theo Mbit/s; xem dòng goodput bên dưới), `error_rate.exit.json` (mỗi client một cặp [tỉ lệ lỗi %, độ phân giải]) | tornettools `parse_tgen.py` (`__get_client_goodput`, `__get_error_rate`), `plot.py` (xlabel) trong image 05/12/2026 |
 | Kết quả chính thức 0,005 (06/12/2026): run 84–140 phút thật, RAM cả máy cao nhất 14,4–22,4 GB; G1 dùng đúng 1 chặng đầu/client, G0 13–14; f = 10%: client bị lộ cuối phiên G0 98,2%, G1 18,2%; số liệu đầy đủ trong `sim/results/` | `sim/results/params`, `sim/results/guard/g-s0.005/g_summary.json` |
 | Máy khởi động lại 06/12/2026 19:32 sau khi driver đồ hoạ treo; các file ghi khoảng 11:15 (giờ máy) thành 0 byte, gồm 358/706 log thô của `a-s0.005-l2.0-r2` và `tornet.plot.data` của các run r2. Run l2.0-r2 được chạy lại cùng seed 2; l1.0-r2, l1.5-r2 được parse lại từ log thô còn nguyên | kiểm tra trực tiếp (`find -size 0`, `uptime -s`) |
 | `--seed` của tornettools khởi tạo PRNG chuẩn và numpy cho `generate`: lấy mẫu relay theo tần suất chạy (`__sample_relays`), chọn nút mạng cho host (`random.choice`), seed cho TGen; không đổi seed của Shadow (simulate mặc định `--seed=666`) | `bin/tornettools` dòng 151–155, 601–607; `generate_tor.py` `__sample_relays`; `generate.py` dòng 248 (image 06/12/2026) |
-| Kết quả chính thức 0,005 (6 run a, 06/12/2026): (a) goodput 5 MiB 37,1/33,8/32,4 Mbit/s ở tải 1,0/1,5/2,0, lỗi 0%, dựng circuit ~0,58 s; (d2) mô phỏng 1,52/2,84/7,13% vs g×e 1,58/2,84/7,14% (f = 5/10/20%); thời gian chạy 84–142 phút | `sim/results/a/a_results.csv`, `sim/results/d2/d2_all.csv`, `runs/*/nt140_params.txt` |
+| Goodput trong tornettools (kiểm tra 08/12/2026): với mỗi stream của host `perfclient\d+exit`, `__get_client_goodput` lấy thời điểm (`elapsed_seconds`) nhận đủ 4 MiB và 5 MiB (`payload_bytes_recv`, nếu thiếu thì `payload_progress_recv` 0,8 của 5 MiB), tính `(end_bytes − start_bytes) × 8 / (end − start)` rồi chia 2^20 → Mibit/s, ghi `perfclient_goodput_5MiB.exit.json`; `plot.py` nhân 2^20/1e6 khi vẽ, nhãn "Goodput (Mbit/s): 4 to 5 MiB". `analyze_a.py` từ 08/12 nhân `MIBIT_TO_MBIT`; `sim/results/a/*.csv` đã quy đổi cột `goodput_5mib` | tornettools `parse_tgen.py` (`__get_client_goodput`, `__extract_client_goodput_5MiB`), `util.py` (`tgen_stream_seconds_at_bytes`), `plot.py` (`__plot_client_goodput_5MiB`), nhánh main, truy cập 08/12/2026 |
+| Kết quả chính thức 0,005 (6 run a, 06/12/2026): (a) goodput 5 MiB 38,9/35,4/33,9 Mbit/s ở tải 1,0/1,5/2,0 (bản trước 08/12 ghi nhầm 37,1/33,8/32,4 "Mbit/s", thực ra là Mibit/s), lỗi 0%, dựng circuit ~0,58 s; (d2) mô phỏng 1,52/2,84/7,13% vs g×e 1,58/2,84/7,14% (f = 5/10/20%); thời gian chạy 84–142 phút | `sim/results/a/a_results.csv`, `sim/results/d2/d2_all.csv`, `runs/*/nt140_params.txt` |
 
 ## Demo (kiểm chứng 05/12/2026, trang chính thức của Tor Project)
 
@@ -110,3 +111,18 @@ Mỗi dòng là một thông tin được dùng trong báo cáo, kèm nguồn g�
 | "You can see a diagram of the circuit that Tor Browser is using for the current tab in the site information menu"; Guard là nút đầu tiên; Guard chỉ đổi sau 2–3 tháng. Trang không nói sơ đồ có hiện IP hay không | https://support.torproject.org/tor-browser/features/managing-identities/ |
 | Kho gói tor: chỉ cho bản Debian/Ubuntu đang được hỗ trợ, `Suites:` là codename của hệ điều hành; trang không nhắc tới bản phái sinh (Kali). Gói `tor` của Kali ngày 05/12/2026: 0.4.9.16 | https://support.torproject.org/apt/tor-deb-repo/ ; `apt-cache policy tor` |
 | Onion service: `HiddenServiceDir /var/lib/tor/my-website/`, `HiddenServicePort 80 127.0.0.1:80`; `sudo systemctl restart tor`; tor tự tạo `HiddenServiceDir`; địa chỉ nằm trong file `hostname`; các file khác là khoá, phải giữ kín; vị trí torrc tuỳ hệ điều hành | https://community.torproject.org/onion-services/setup/ |
+
+## Quyền riêng tư và khuyến nghị (kiểm chứng 25/12/2026)
+
+| Thông tin | Nguồn |
+|---|---|
+| Warren và Brandeis (1890): "the right to be let alone"; Harvard Law Review 4(5), tr. 193-220, doi 10.2307/1321160 | Thư mục và phần dẫn trong Stanford Encyclopedia of Philosophy, mục "Privacy" (plato.stanford.edu/entries/privacy/); Crossref. Chưa đọc trực tiếp bài gốc |
+| Westin (1967, tr. 7): "the claim of individuals, groups, or institutions to determine for themselves when, how and to what extent information about them is communicated to others" | Trích trong Stanford Encyclopedia of Philosophy, như trên. Chưa đọc trực tiếp sách gốc |
+| Điều 21 Hiến pháp 2013: bất khả xâm phạm về đời sống riêng tư; bí mật thư tín, điện thoại, điện tín và hình thức trao đổi thông tin riêng tư khác | xaydungchinhsach.chinhphu.vn (toàn văn Hiến pháp) |
+| Luật 91/2025/QH15: thông qua 26/6/2025, hiệu lực 01/01/2026; Điều 4 quy định quyền của chủ thể dữ liệu (được biết, đồng ý, rút lại đồng ý, yêu cầu xoá) | Công báo, congbao.chinhphu.vn/van-ban/luat-so-91-2025-qh15-45578.htm |
+| Khi dùng Tor Browser: đăng nhập thì website biết người dùng là ai; không torrent qua Tor; không cài thêm add-on; không mở tài liệu vừa tải khi đang trực tuyến | support.torproject.org/tor-browser/security/using-tb-safely/ |
+| Gói IPv4: tiêu đề có Source Address, Destination Address (mục 3.1); module internet dùng địa chỉ trong tiêu đề để chuyển datagram tới đích | RFC 791, rfc-editor.org |
+| Relay tra circuit theo circID trên từng kết nối; circID chỉ có nghĩa trên một kết nối; RELAY cell có StreamID trong phần mã hoá | spec.torproject.org/tor-spec (routing-relay-cells, cell-packet-format) |
+| Hình gói IPv4: Michel Bakni, CC BY-SA 4.0; các trường khớp RFC 791. | commons.wikimedia.org/wiki/File:IPv4_Packet-en.svg |
+
+Ghi chú 26/12/2026: báo cáo rút còn 20 tài liệu tham khảo. Hai định nghĩa của Warren-Brandeis và Westin dẫn qua Stanford Encyclopedia of Philosophy, mục "Privacy" (Roessler và DeCew, bản Winter 2026), đã đọc trực tiếp. Hiến pháp, Luật 91/2025/QH15, các RFC 791, 7258, 7858, 8446, 8484 và OnionTrace nêu tên trong câu, không còn trong danh sách.

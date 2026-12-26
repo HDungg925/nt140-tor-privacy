@@ -1,34 +1,35 @@
 # Hướng dẫn cài đặt và chạy mô phỏng Tor (Shadow + tornettools)
 
-Toàn bộ mô phỏng chạy trên **máy Kali 24 GB của Dũng**: dựng image, chạy thử, chạy chính thức, phân tích.
-Mọi lệnh đã được đối chiếu với tài liệu chính thức (xem mục "Nguồn" cuối trang), hoặc đã chạy thật trên máy này (ghi rõ ở từng chỗ).
+Tài liệu này hướng dẫn dựng lại môi trường và chạy lại ba thí nghiệm của đồ án. Các lệnh đã được đối chiếu với tài liệu chính thức (mục "Nguồn" ở cuối trang) và nhóm đã chạy thật trên một máy Kali Linux.
 
-> Quy ước: lệnh có dấu `host$` chạy trên **Kali**; lệnh có dấu `ctr#` chạy **bên trong container**.
-> Đường dẫn trên máy Dũng: repo `/data/ATM/nt140-tor-privacy`, dữ liệu `DATA_DIR=/data/nt140-data`.
+**Yêu cầu:**
 
----
+- Máy Linux x86-64, kernel từ 5.15, có Docker. Nhóm chạy trên Kali Linux, chưa thử trên Windows (Docker Desktop, WSL 2).
+- RAM: chạy thử quy mô 0,1% dùng khoảng 11 GB; quy mô 0,5% như trong báo cáo dùng tới 22,4 GB (tính cả hệ điều hành).
+- Ít nhất 30 GB đĩa trống.
+- Thời gian: ví dụ nhỏ mất vài giây; mỗi run quy mô 0,5% mất 84-140 phút, trọn bộ gồm 8 run.
 
-## Trạng thái hiện tại (cập nhật 05/12/2026)
+**Quy ước:**
 
-| Bước | Trạng thái |
-|---|---|
-| Chuyển dữ liệu Docker sang `/data` | ☑ 05/12 (xem mục 1.2: bắt buộc tắt containerd image store) |
-| Dựng image `nt140-shadow:latest` (cấu hình mặc định) | ☑ 05/12, dựng thành công ngay lần đầu, image 7,34 GB. Shadow 3.3.0, tor 0.4.9.17 |
-| `00_check_env.sh` | ☑ 05/12, đủ công cụ, 12 lõi, 23 GiB RAM, kernel 7.1.5 |
-| `01_example.sh` | ☑ 05/12, **20/20** stream thành công, không lỗi (client 10 + torclient 10; fileserver 20), chạy 5 giây |
-| Tải dữ liệu, `stage` | ☑ 05/12 (2 file OnionPerf hỏng được tự chuyển sang `.bad/`) |
-| Chạy thử 0,1% → chốt quy mô, số lần lặp | ☑ 05/12: 41 phút, RAM cả máy 11,1 GB, 1,4 GB đĩa; mạng chỉ 9 relay (3 Guard, 3 Exit) → quá nhỏ cho (d2), (g). Chọn 0,005, REPS=2 |
-| Chạy chính thức `run_priority.sh` | ☑ `SCALE=0.005 REPS=2`, 8/8 run xong 06/12 11:17 (84–140 phút/run, RAM cả máy cao nhất 22,4 GB ở tải 2.0). Kết quả đã gom vào `sim/results/` |
-| Gom kết quả về `sim/results/` | ☐ |
+- Lệnh có dấu `host$` chạy trên máy Linux, lệnh có dấu `ctr#` chạy bên trong container. Không gõ hai dấu này khi chép lệnh.
+- `/data/nt140-data` là thư mục chứa dữ liệu mô phỏng (`DATA_DIR`). Có thể thay bằng đường dẫn khác.
 
-Lịch dự kiến: 05/12 tới bước stage; 06/12 chạy thử rồi bắt đầu chạy chính thức qua đêm; 07–08/12 chạy tiếp; **09/12 dừng mô phỏng**, từ 10/12 dùng kết quả đã có.
+**Tên thí nghiệm** trong script và trong báo cáo:
+
+| Báo cáo | Trong script | Nội dung |
+|---|---|---|
+| Thí nghiệm 1 | `(a)`, `run_experiment_a.sh`, `analyze_a.py` | Ảnh hưởng của tải tới hiệu năng |
+| Thí nghiệm 2 | `(d2)`, `run_experiment_d2.sh`, `analyze_d2.py` | Kẻ tấn công kiểm soát một phần băng thông relay |
+| Thí nghiệm 3 | `(g)` hoặc guard, `run_experiment_g.sh`, `analyze_g.py` | So sánh client có và không có guard |
+
+Chỉ muốn kiểm tra nhanh môi trường thì làm mục 1 đến mục 4.
 
 ---
 
 ## 0. Tổng quan quy trình
 
 ```
-Kali (host) ──► Docker image "nt140-shadow" (Ubuntu 24.04 + Shadow + tor + tgen + oniontrace + tornettools)
+Linux (host) ─► Docker image "nt140-shadow" (Ubuntu 24.04 + Shadow + tor + tgen + oniontrace + tornettools)
                      │
                      ├─ 01  ví dụ Tor nhỏ của Shadow (kiểm tra môi trường, vài phút)
                      ├─ 02  tải dữ liệu Tor Metrics tháng 2026-10 (~480 MB nén)
@@ -45,7 +46,7 @@ Tài liệu Shadow cho phép chạy trong Docker nếu tăng `/dev/shm` và tắ
 
 ---
 
-## 1. Chuẩn bị trên Kali
+## 1. Chuẩn bị máy
 
 ### 1.1. Kiểm tra phần cứng và kernel
 
@@ -54,8 +55,6 @@ host$ uname -r          # cần >= 5.15
 host$ nproc; free -h
 host$ df -h / /data     # image ~7,3 GB + dữ liệu + kết quả: cần >= 30 GB trống ở phân vùng chứa Docker và DATA_DIR
 ```
-
-Máy Dũng: ổ `/` chỉ còn khoảng 3,7 GB, nên **cả dữ liệu Docker lẫn `DATA_DIR` đều phải đặt ở `/data`**.
 
 ### 1.2. Cài Docker và đặt chỗ lưu dữ liệu
 
@@ -67,7 +66,7 @@ host$ sudo usermod -aG docker $USER     # sau đó ĐĂNG XUẤT / ĐĂNG NHẬP
 host$ docker run --rm hello-world       # kiểm tra
 ```
 
-**Chuyển dữ liệu Docker sang phân vùng lớn (bắt buộc trên máy Dũng):**
+**Chuyển dữ liệu Docker sang phân vùng khác (chỉ cần khi ổ `/` còn ít chỗ):** ví dụ dưới đây dùng `/data/docker`. Nếu máy đã có sẵn `/etc/docker/daemon.json` thì thêm hai khoá này vào file đó thay vì ghi đè.
 
 ```bash
 host$ sudo systemctl stop docker docker.socket
@@ -77,13 +76,14 @@ host$ docker info --format '{{.Driver}} {{.DockerRootDir}}'     # phải in: ove
 ```
 
 ⚠️ **Chỉ đổi `data-root` là chưa đủ.** Từ Docker Engine 29.0, cài mới sẽ mặc định dùng *containerd image store*, và "containerd uses a separate storage path from the Docker data directory" (tài liệu Docker). Nghĩa là image vẫn bị ghi vào ổ `/`, không vào `data-root`.
-- Ngày 05/12/2026, lần dựng đầu (chỉ đổi `data-root`) làm ổ `/` đầy 100% sau khoảng 7,4 GB cache. Phải dừng bản dựng và xoá cache (`docker builder prune -af`).
-- Tài liệu Docker chỉ ghi cách *bật* tính năng này (`"containerd-snapshotter": true`). Việc đặt `false` để tắt **đã được kiểm chứng trên máy này**: sau khi đặt, `docker info` báo `overlay2 /data/docker`, bản dựng chỉ ghi vào `/data`, còn ổ `/` đứng yên.
 
-### 1.3. Lấy repo nhóm
+- Khi nhóm chỉ đổi `data-root`, ổ `/` bị đầy sau khoảng 7,4 GB cache.
+- Tài liệu Docker chỉ ghi cách *bật* tính năng này (`"containerd-snapshotter": true`). Việc đặt `false` để tắt đã được nhóm thử trên Docker của Kali: sau khi đặt, `docker info` báo `overlay2 /data/docker` và bản dựng chỉ ghi vào `/data`.
+
+### 1.3. Lấy repo
 
 ```bash
-host$ cd /data/ATM && git clone https://github.com/<tài-khoản-của-Dũng>/nt140-tor-privacy.git
+host$ git clone https://github.com/HDungg925/nt140-tor-privacy.git
 host$ cd nt140-tor-privacy
 ```
 
@@ -98,7 +98,7 @@ host$ bash sim/docker/build.sh
 
 - Lần đầu mất khoảng **20–40 phút** (biên dịch Shadow bằng Rust, tor, tgen, oniontrace).
 - Log lưu tại `sim/docker/build-latest.log`.
-- Cấu hình mặc định: Ubuntu 24.04 + **Shadow v3.3.0** + tor 0.4.9.17 + tgen/oniontrace/tornettools nhánh main. Đã dựng thành công ngày 05/12/2026.
+- Cấu hình mặc định: Ubuntu 24.04 + **Shadow v3.3.0** + tor 0.4.9.17 + tgen/oniontrace/tornettools nhánh main. Image nặng khoảng 7,3 GB.
 
 **Nếu dựng hoặc chạy bị lỗi** do không tương thích phiên bản, dùng cấu hình dự phòng – đúng bộ phiên bản
 mà CI chính thức của tornettools đã chạy thành công (Ubuntu 22.04, tor 0.4.7.13, Shadow commit 7ba17fb):
@@ -126,8 +126,6 @@ Kiểm tra nhanh:
 ctr# bash /work/repo/sim/scripts/00_check_env.sh
 ```
 
-📸 **Chụp màn hình** kết quả lệnh này cho báo cáo (Chương 4).
-
 ---
 
 ## 4. Bước 01 – Ví dụ mạng Tor nhỏ của Shadow
@@ -137,11 +135,11 @@ ctr# bash /work/repo/sim/scripts/01_example.sh
 ```
 
 Mạng gồm 1 directory authority, 2 exit, 4 relay, 1 fileserver, 1 client thường và 1 torclient; mô phỏng 30 phút.
-Kết quả mong đợi theo tài liệu Shadow v3.3.0 (đúng bản trong image): các client hoàn tất **tổng cộng 20 stream** (client 10 + torclient 10, mỗi bên tải 10 lần theo `count` trong cấu hình tgen); fileserver cũng thấy 20. Con số "50" trong các ghi chép trước đây là của bản tài liệu cũ. Máy Dũng (05/12/2026): 20/20, 0 lỗi, chạy 5 giây.
+Kết quả mong đợi theo tài liệu Shadow v3.3.0 (đúng bản trong image): các client hoàn tất **tổng cộng 20 stream** (client 10 + torclient 10, mỗi bên tải 10 lần theo `count` trong cấu hình tgen); fileserver cũng thấy 20. Kết quả của nhóm: 20/20, không lỗi, chạy khoảng 5 giây.
 
 Thư mục host của tor (`shadow.data/hosts/torclient`...) thuộc root với quyền 700, nên muốn xem log tor thì đọc trong container (hoặc `docker exec`).
 
-📸 Chụp màn hình kết quả. Đây cũng là phần 1 của **demo trực tiếp** (xem `HUONG_DAN_DEMO.md`).
+Ví dụ này cũng là phần 3 của [hướng dẫn demo](HUONG_DAN_DEMO.md).
 
 ---
 
@@ -171,8 +169,8 @@ Sau khi chạy xong, mở `$DATA_DIR/runs/test-s0.001/nt140_params.txt` để xe
 - `wall_seconds`: thời gian chạy thật;
 - `peak_used_mem_mb`: RAM dùng cao nhất (của cả máy, đo mỗi 30 giây).
 
-Dựa vào hai số này để chốt **quy mô chính thức** (0,001–0,005) và **số lần lặp `REPS`** (2 hoặc 3).
-Một lần lặp gồm 4 run (mục 7), và phải xong hết trước **09/12/2026**.
+Dựa vào hai số này để chọn quy mô và số lần lặp `REPS` hợp với máy. Một lần lặp gồm 4 run (mục 7).
+Số đo của nhóm: chạy thử 0,1% mất 41 phút, RAM cả máy 11,1 GB, 1,4 GB đĩa. Mạng 0,1% chỉ có 9 relay nên quá nhỏ cho Thí nghiệm 2 và 3; báo cáo dùng quy mô 0,5% (`0.005`) và `REPS=2`.
 Tham khảo: README tornettools ghi mạng 1% chạy 60 phút mô phỏng có thể cần tới 30 GiB RAM.
 
 Có thể chạy thử luôn phần phân tích trên run này:
@@ -187,12 +185,12 @@ ctr# python3 analyze_g.py --g0 $DATA/runs/test-s0.001 --out $DATA/plots/g-test -
 ## 7. Chạy chính thức: (a), (d2) và guard theo thứ tự ưu tiên
 
 ```bash
-ctr# SCALE=0.001 REPS=2 bash /work/repo/sim/scripts/run_priority.sh
+ctr# SCALE=0.005 REPS=2 bash /work/repo/sim/scripts/run_priority.sh
 ```
 
-(thay `SCALE` và `REPS` bằng giá trị đã chốt ở mục 6)
+Đây là cấu hình dùng trong báo cáo. Máy ít RAM hơn thì giảm `SCALE`, nhưng kết quả sẽ khác.
 
-**Nên chạy ở chế độ nền** để lỡ bấm Ctrl-C trong khung tmux không làm dừng mô phỏng (đã gặp 05/12/2026, mất 21 phút):
+**Nên chạy ở chế độ nền** để lỡ bấm Ctrl-C trong khung tmux không làm dừng mô phỏng:
 
 ```bash
 ctr# setsid nohup env SCALE=0.005 REPS=2 bash /work/repo/sim/scripts/run_priority.sh >> /work/data/run_priority-s0.005.log 2>&1 < /dev/null &
@@ -200,7 +198,7 @@ ctr# tail -f /work/data/run_priority-s0.005.log      # Ctrl-C ở đây chỉ d�
 ```
 
 - ⚠️ **Không gõ `exit` trong khung chứa container.** Container được tạo với `--rm`, nên thoát shell chính là dừng container, và mô phỏng chạy nền bên trong cũng dừng theo.
-- **Chặn máy ngủ trong lúc chạy:** mở một cửa sổ tmux khác (`Ctrl-b` rồi `c`) trên Kali, rồi chạy `systemd-inhibit --what=sleep:idle:handle-lid-switch --who=nt140 --why="Mo phong Shadow" sleep infinity`. Khung này phải để chạy suốt; bấm Ctrl-C trong khung này thì máy lại được phép ngủ.
+- **Chặn máy ngủ trong lúc chạy:** mở một cửa sổ tmux khác (`Ctrl-b` rồi `c`) trên host, rồi chạy `systemd-inhibit --what=sleep:idle:handle-lid-switch --who=nt140 --why="Mo phong Shadow" sleep infinity`. Khung này phải để chạy suốt; bấm Ctrl-C trong khung này thì máy lại được phép ngủ.
 
 Mỗi lần lặp `R` (seed = `R`) chạy 4 run theo thứ tự:
 
@@ -211,7 +209,7 @@ Mỗi lần lặp `R` (seed = `R`) chạy 4 run theo thứ tự:
 | 3 | `a-s<SCALE>-l1.5-rR` | (a) |
 | 4 | `a-s<SCALE>-l2.0-rR` | (a) |
 
-- Xong mỗi lần lặp, script **tự phân tích ngay** với các run đã có: biểu đồ (a), (d2), guard. Vì vậy, nếu phải dừng giữa chừng (ví dụ tới hạn 09/12), vẫn có kết quả dùng được.
+- Xong mỗi lần lặp, script **tự phân tích ngay** với các run đã có: biểu đồ (a), (d2), guard. Vì vậy, nếu phải dừng giữa chừng, vẫn có kết quả dùng được.
 - Run đã xong (có `wall_seconds` trong `nt140_params.txt`) được bỏ qua. Nếu bị ngắt, **chạy lại đúng lệnh cũ** là chạy tiếp; run dở dang sẽ bị xoá và chạy lại từ đầu.
 - Sau mỗi run, log tor và log tgen (trừ tgen của `perfclient*`, mà `tornettools parse` cần) được nén gzip để tiết kiệm đĩa; xem bằng `zcat`. Log oniontrace giữ nguyên. Trước mỗi run, script dừng nếu còn dưới `MIN_FREE_GB` (mặc định 12) GB trống.
 - Kết quả:
@@ -240,8 +238,8 @@ ctr# bash /work/repo/sim/scripts/run_experiment_d2.sh          # mọi run a-* �
 ### 7c. Thí nghiệm guard (G0 so với G1)
 
 ```bash
-ctr# SCALE=0.001 REPS=2 bash /work/repo/sim/scripts/run_experiment_g.sh            # chạy G1 còn thiếu + phân tích
-ctr# ANALYZE_ONLY=1 SCALE=0.001 bash /work/repo/sim/scripts/run_experiment_g.sh    # chỉ phân tích
+ctr# SCALE=0.005 REPS=2 bash /work/repo/sim/scripts/run_experiment_g.sh            # chạy G1 còn thiếu + phân tích
+ctr# ANALYZE_ONLY=1 SCALE=0.005 bash /work/repo/sim/scripts/run_experiment_g.sh    # chỉ phân tích
 ```
 
 - **G0** = các run `a-s<SCALE>-l1.0-r*` của (a) (không guard).
@@ -256,35 +254,28 @@ ctr# ANALYZE_ONLY=1 SCALE=0.001 bash /work/repo/sim/scripts/run_experiment_g.sh 
 
 ---
 
-## 8. Đưa kết quả về báo cáo (Kali → git → Windows)
+## 8. Gom kết quả
 
-Báo cáo và slide được dựng trên Windows, còn kết quả nằm trên Kali. Chỉ commit **file nhỏ**: biểu đồ, bảng CSV/JSON, tham số. Không commit `runs/` hay log Shadow.
+Chạy trên host, **ngoài container** (cần `pdftoppm`, cài bằng `sudo apt install poppler-utils`):
 
-1. Trên Kali (**ngoài container**), gom kết quả và đổi PDF sang PNG:
-   ```bash
-   host$ bash sim/scripts/collect_results.sh /data/nt140-data
-   ```
-   Kết quả vào `sim/results/`:
-   - `plots/`: PDF của tornettools + PNG 150 dpi;
-   - `d2/`: `d2_all.csv` và thư mục `d2/` của từng run;
-   - `guard/`: thư mục `g-s<SCALE>/`;
-   - `params/`: `nt140_params.txt` của từng run (thời gian, RAM, seed, guards).
-2. Xem lại danh sách file và dung lượng script in ra, rồi commit và push từ Kali:
-   ```bash
-   host$ git add sim/results && git commit -m "Ket qua mo phong" && git push
-   ```
-3. Khởi động sang Windows, `git pull`, rồi chèn hình vào `report/src/content_final.txt` và `slides/src/build_slides.js` (xem `CLAUDE.md`).
+```bash
+host$ bash sim/scripts/collect_results.sh /data/nt140-data
+```
 
----
+Script chép các file nhỏ vào `sim/results/` và **ghi đè kết quả của nhóm đang có ở đó**. Nếu muốn so sánh, hãy sao lưu thư mục này trước.
+
+- `plots/`: biểu đồ PDF của tornettools và bản PNG 150 dpi;
+- `d2/`: `d2_all.csv` và kết quả Thí nghiệm 2 của từng run;
+- `guard/`: kết quả Thí nghiệm 3;
+- `params/`: `nt140_params.txt` của từng run (thời gian, RAM, seed, có bật guard hay không).
 
 ## 9. Xử lý sự cố thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Ổ `/` đầy khi dựng image dù đã đổi `data-root` | Docker 29 dùng containerd image store, lưu ngoài `data-root`. Dừng bản dựng (Ctrl-C), chạy `docker builder prune -af`, rồi thêm `"features": {"containerd-snapshotter": false}` như mục 1.2 (gặp ngày 05/12/2026) |
-| `tornettools stage` dừng với `EOFError: Compressed file ended before the end-of-stream marker` ở một file `onionperf...json.xz` | File OnionPerf bị cụt ngay trong gói CollecTor (tháng 2026-10 có 2/17 file như vậy). Từ 05/12/2026 `03_stage.sh` tự chuyển file hỏng sang `netdata/<MONTH>/onionperf-<MONTH>.bad/` và ghi danh sách vào `onionperf_bad_files.txt`; chạy lại `03_stage.sh` |
+| Ổ `/` đầy khi dựng image dù đã đổi `data-root` | Docker 29 dùng containerd image store, lưu ngoài `data-root`. Dừng bản dựng (Ctrl-C), chạy `docker builder prune -af`, rồi thêm `"features": {"containerd-snapshotter": false}` như mục 1.2 |
+| `tornettools stage` dừng với `EOFError: Compressed file ended before the end-of-stream marker` ở một file `onionperf...json.xz` | File OnionPerf bị cụt ngay trong gói CollecTor (tháng 2026-10 có 2/17 file như vậy). `03_stage.sh` tự chuyển file hỏng sang `netdata/<MONTH>/onionperf-<MONTH>.bad/` và ghi danh sách vào `onionperf_bad_files.txt`; chạy lại `03_stage.sh` |
 | `permission denied ... docker.sock` | Chưa đăng xuất/đăng nhập lại sau `usermod -aG docker` |
-| `Permission denied` khi script gọi `04_generate.sh`... | Đã sửa 05/12/2026: các script gọi nhau qua `bash`, không cần quyền thực thi |
 | Shadow báo lỗi liên quan seccomp / shm | Đảm bảo vào container bằng `run.sh` (có `--shm-size` và `seccomp=unconfined`) |
 | Dựng image lỗi ở bước Shadow/tor | Xem `sim/docker/build-latest.log`; thử `build.sh ci-pinned` |
 | Hết RAM (máy treo, process bị kill) | Giảm `SCALE` (ví dụ 0.0005) hoặc tắt ứng dụng khác |

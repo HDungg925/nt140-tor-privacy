@@ -1,4 +1,4 @@
-# Dữ liệu và kết quả mô phỏng lớn (nằm ngoài repo, trong $DATA_DIR) – phòng trường hợp lỡ tạo trong repo
+# Dữ liệu mô phỏng lớn (nằm trong $DATA_DIR, ngoài repo)
 netdata/
 staging/
 runs/
@@ -6,9 +6,7 @@ shadow.data/
 *.tar.xz
 sim/docker/build-*.log
 
-# Kết quả nhỏ muốn lưu thì chép vào sim/results/ (được theo dõi)
-
-# Python / hệ thống
+# Python, hệ thống
 __pycache__/
 *.pyc
 venv/
@@ -16,13 +14,9 @@ venv/
 .DS_Store
 Thumbs.db
 
-# File tạm của Word
-~$*.docx
-~$*.pptx
+# File tạm của Office
+~$*
 
+# Chỉ dùng trên máy cá nhân
 CLAUDE.md
-
-# Thư viện Node khi dựng lại slide (npm install trong slides/src)
-node_modules/
-slides/src/package.json
-slides/src/package-lock.json
+demo/

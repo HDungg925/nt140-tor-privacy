@@ -69,7 +69,7 @@ HEAD = """<!DOCTYPE html>
     <p class="eyebrow">{eyebrow} · NT140 nhóm 6 · bản cho máy chiếu</p>
     <h1>{title}</h1>
 
-    <!-- Projector variant, same conventions as fig_architecture.html (docs/VAN_DE_BAN_GIUA_KY.md, C6):
+    <!-- Projector variant, same conventions as fig_architecture.html:
          names 24, sublabels/arrow labels 18, zone labels 22/600, legend 20; strokes 1.6-2.4; no type tags. -->
     <div class="diagram-container">
       <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="{slug}-title {slug}-desc">
@@ -535,7 +535,7 @@ def fig_onion_service():
 def fig_simulation():
     d = D("fig_simulation", "Môi trường mô phỏng của nhóm", "Architecture",
           "Dữ liệu Tor Metrics được tornettools stage và generate thành cấu hình; Shadow chạy tor, tgen, "
-          "oniontrace trong Docker Ubuntu 24.04 trên Kali; log được tornettools parse/plot và script (d2, g) phân tích.")
+          "oniontrace trong Docker Ubuntu 24.04 trên Kali; log được tornettools parse/plot và script TN2, TN3 phân tích.")
     d.c("Zones: Kali host > Docker container")
     d.zone(260, 40, 980, 536, "Máy Kali Linux", lw=196)
     d.zone(284, 100, 932, 452, "Docker · Ubuntu 24.04", lw=268, dash=True, strength=0.40, fill=0.03)
@@ -562,16 +562,16 @@ def fig_simulation():
     d.node(c2[0], r1[0], c2[1], r1[1], "Shadow", "tor · tgen · oniontrace", "focal")
     d.node(c3[0], r1[0], c3[1], r1[1], "Log", "shadow.data", "store")
     d.node(c2[0], r2[0], c2[1], r2[1], "tornettools", "parse → plot", "backend")
-    d.node(c3[0], r2[0], c3[1], r2[1], "Script (d2, g)", "analyze_*.py", "backend")
+    d.node(c3[0], r2[0], c3[1], r2[1], "Script TN2, TN3", "analyze_*.py", "backend")
     d.c("Results row")
     d.line(c2[0] + c2[1] / 2, r2[0] + r2[1], c2[0] + c2[1] / 2, 488 - 12, MUTED, 2)
     d.line(1062, r2[0] + r2[1], 1062, 488 - 12, MUTED, 2)
-    d.node(c2[0], 488, c2[1], 48, "Biểu đồ (a)", None, "external", ny=520)
-    d.node(c3[0], 488, c3[1], 48, "Tỉ lệ lộ (d2, g)", None, "external", ny=520)
+    d.node(c2[0], 488, c2[1], 48, "Biểu đồ TN1", None, "external", ny=520)
+    d.node(c3[0], 488, c3[1], 48, "Tỉ lệ lộ TN2, TN3", None, "external", ny=520)
     d.c("Run order note, left of results")
     d.text(316, 384, "Chạy bằng các script", 20, INK, 600)
     d.text(316, 414, "sim/scripts/00 → 06", 18, INK, None, "start", MONO)
-    d.text(316, 444, "thí nghiệm (a): đổi", 18, INK, None, "start", MONO)
+    d.text(316, 444, "TN1: đổi", 18, INK, None, "start", MONO)
     d.text(316, 470, "--load_scale", 18, INK, None, "start", MONO)
 
     d.c("Legend strip")
